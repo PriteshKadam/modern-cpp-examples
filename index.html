@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modern C++ Programming Examples (C++17 / C++20 / C++23)</title>
+  <title>Modern C++ Patterns &amp; Feature Guide (C++17 / C++20 / C++23)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,16 +16,6 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            gfg: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            }
           }
         }
       }
@@ -62,7 +52,7 @@
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Left: Mobile menu button + Brand -->
       <div class="flex items-center gap-3 shrink-0">
-        <button id="mobile-menu-btn" aria-label="Toggle categories menu" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="mobile-menu-btn" aria-label="Toggle navigation menu" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -73,25 +63,35 @@
           </div>
           <div class="hidden sm:block">
             <div class="font-bold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-1.5">
-              Modern C++ <span class="text-emerald-600 dark:text-emerald-400">Examples</span>
+              Modern C++ <span class="text-emerald-600 dark:text-emerald-400">Patterns</span>
             </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">C++17 • C++20 • C++23 Directory</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">C++17 • C++20 • C++23 Cookbook</div>
           </div>
         </button>
       </div>
 
+      <!-- Mode Switcher (Patterns vs Feature Guide) -->
+      <div class="hidden sm:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
+        <button id="nav-mode-patterns" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Patterns
+        </button>
+        <button id="nav-mode-features" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Feature Guide
+        </button>
+      </div>
+
       <!-- Center: Live Search -->
-      <div class="flex-1 max-w-xl relative">
+      <div class="flex-1 max-w-md relative">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
         </svg>
         <input
           id="search-input"
           type="text"
-          placeholder="Search titles, categories, or features (e.g. ranges, expected, constexpr, span)..."
-          class="w-full pl-10 pr-10 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition"
+          placeholder="Search patterns or features..."
+          class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition"
         />
-        <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded">
+        <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -100,25 +100,29 @@
 
       <!-- Right: Standard Filter Pills (Desktop) + Theme Toggle -->
       <div class="flex items-center gap-2 shrink-0">
-        <div id="std-filters-desktop" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+        <div id="std-filters-desktop" class="hidden xl:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
           <!-- Populated by JS -->
         </div>
         <button id="theme-toggle" aria-label="Toggle Light/Dark theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
-          <!-- Sun icon (shown in dark mode) -->
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
           </svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
           </svg>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Standard Filter Bar -->
-    <div id="std-filters-mobile" class="md:hidden flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto">
-      <!-- Populated by JS -->
+    <!-- Mobile Mode + Standard Filter Bar -->
+    <div class="xl:hidden flex items-center justify-between gap-2 px-4 pb-2.5 overflow-x-auto">
+      <div class="flex sm:hidden items-center gap-1 bg-slate-100 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 shrink-0">
+        <button id="nav-mode-patterns-mobile" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Patterns</button>
+        <button id="nav-mode-features-mobile" class="px-2.5 py-1 rounded-md text-xs font-semibold transition">Features</button>
+      </div>
+      <div id="std-filters-mobile" class="flex items-center gap-1.5">
+        <!-- Populated by JS -->
+      </div>
     </div>
   </header>
 
@@ -131,32 +135,53 @@
     <!-- Left Sticky Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 w-72 shrink-0 h-screen lg:h-[calc(100vh-4rem)] bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
       <div class="lg:hidden flex items-center justify-between px-4 h-16 border-b border-slate-200 dark:border-slate-800">
-        <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Categories (14)</span>
+        <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Navigation</span>
         <button id="close-sidebar-btn" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
-      <div class="p-3 overflow-y-auto flex-1">
-        <div class="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Directory
+      <div class="p-3 overflow-y-auto flex-1 space-y-4">
+        <!-- Separate Feature Guide Entry -->
+        <div>
+          <div class="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Reference
+          </div>
+          <button id="sidebar-features-btn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span class="flex items-center gap-2 truncate">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              Feature Guide
+            </span>
+            <span id="sidebar-feature-count" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">33</span>
+          </button>
         </div>
-        <nav id="category-nav" class="space-y-1">
-          <!-- Populated by JS -->
-        </nav>
+
+        <!-- Pattern Categories -->
+        <div>
+          <div class="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Pattern Categories (14)
+          </div>
+          <nav id="category-nav" class="space-y-1">
+            <!-- Populated by JS -->
+          </nav>
+        </div>
       </div>
       <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-        <span>Inspired by GFG C++</span>
-        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold" id="total-count-badge">32 Examples</span>
+        <span>Modern C++ Cookbook</span>
+        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold" id="total-count-badge">42 Patterns</span>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-      <!-- Directory Grid View -->
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: PATTERNS DIRECTORY                                       -->
+      <!-- ================================================================ -->
       <section id="directory-view" class="space-y-6">
-        <!-- Hero / Category Header -->
         <div class="rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 p-5 sm:p-7">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -165,34 +190,27 @@
                 <span id="view-badge-text">All 14 Categories</span>
               </div>
               <h1 id="view-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Modern C++ Programming Examples
+                Modern C++ Patterns
               </h1>
-              <p id="view-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-                Classic textbook C++ problems rewritten with idiomatic C++17, C++20, and C++23—featuring Ranges, Smart Pointers, Concepts, <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">std::expected</code>, and <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">std::chrono</code>.
+              <p class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+                Concise, production-style C++17, C++20, and C++23 patterns. Every program links directly to dedicated explanations of the modern features it uses.
               </p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <div class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center">
-                <div id="visible-count" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">32</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Showing</div>
+                <div id="visible-count" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">42</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Patterns</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Cards Grid -->
         <div id="examples-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <!-- Populated by JS -->
         </div>
 
-        <!-- Empty State -->
         <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mx-auto mb-3 text-slate-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </div>
-          <h3 class="text-base font-semibold">No matching examples found</h3>
+          <h3 class="text-base font-semibold">No matching patterns found</h3>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try clearing your search query or switching the C++ standard filter to "All".</p>
           <button id="reset-filters-btn" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
             Reset Filters
@@ -200,15 +218,16 @@
         </div>
       </section>
 
-      <!-- Detail / Reader View -->
+      <!-- ================================================================ -->
+      <!-- VIEW 2: PATTERN DETAIL                                           -->
+      <!-- ================================================================ -->
       <section id="detail-view" class="hidden max-w-5xl mx-auto space-y-6">
-        <!-- Top Navigation Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <button id="back-to-list-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 text-slate-700 dark:text-slate-200 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
-            Back to Directory
+            Back to Patterns
           </button>
           <div class="flex items-center gap-2">
             <button id="prev-example-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 disabled:opacity-40 disabled:pointer-events-none transition">
@@ -226,7 +245,6 @@
           </div>
         </div>
 
-        <!-- Example Header -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-2" id="detail-badges"></div>
           <h2 id="detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
@@ -235,7 +253,6 @@
 
         <!-- Code Viewer Card -->
         <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-          <!-- Tabs & Copy Button -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-100/80 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800">
             <div class="flex items-center gap-1.5">
               <button id="tab-modern" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
@@ -252,7 +269,6 @@
               <span id="copy-code-label">Copy Code</span>
             </button>
           </div>
-          <!-- Code Area -->
           <div class="p-4 sm:p-5 overflow-x-auto bg-slate-50/70 dark:bg-[#0b1120]">
             <pre class="font-mono text-xs sm:text-[13.5px] leading-relaxed"><code id="detail-code"></code></pre>
           </div>
@@ -269,20 +285,25 @@
           <pre id="detail-output" class="p-4 font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto leading-relaxed"></pre>
         </div>
 
-        <!-- Modern Features Breakdown -->
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-6 space-y-4">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-              </svg>
+        <!-- Links to Feature Explanation Pages -->
+        <div class="rounded-2xl border border-teal-500/30 bg-teal-500/5 dark:bg-teal-950/20 p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                </svg>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold">Features Used — Deep-Dive Pages</h3>
             </div>
-            <h3 class="text-base sm:text-lg font-bold">Modern Features Breakdown</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Click any feature to read its full explanation</span>
           </div>
-          <ul id="detail-breakdown" class="space-y-3 text-sm text-slate-700 dark:text-slate-300"></ul>
+          <div id="detail-feature-links" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
         </div>
 
-        <!-- Interview Takeaway Card -->
+        <!-- Pattern Notes / Interview Takeaway -->
         <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/5 p-5 sm:p-6">
           <div class="flex items-start gap-3.5">
             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -291,58 +312,662 @@
               </svg>
             </div>
             <div>
-              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Interview Takeaway</h3>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Engineering &amp; Interview Takeaway</h3>
               <p id="detail-interview" class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200"></p>
             </div>
           </div>
         </div>
       </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: FEATURE GUIDE DIRECTORY                                  -->
+      <!-- ================================================================ -->
+      <section id="features-directory-view" class="hidden space-y-6">
+        <div class="rounded-2xl bg-gradient-to-br from-teal-500/10 via-sky-500/5 to-transparent border border-teal-500/20 p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/15 text-teal-700 dark:text-teal-300 mb-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                <span>Language &amp; Standard Library Reference</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Modern C++ Feature Guide
+              </h1>
+              <p class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+                Every modern C++ feature used across the 42 patterns—explained with clear mental models, minimal syntax snippets, pitfalls to avoid, and links to live examples.
+              </p>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center shrink-0">
+              <div id="visible-features-count" class="text-xl font-bold text-teal-600 dark:text-teal-400 font-mono">33</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Features</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="features-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="features-empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
+          <h3 class="text-base font-semibold">No matching features found</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try adjusting your search or resetting the standard filter.</p>
+          <button id="reset-feature-filters-btn" class="mt-4 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium transition">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: FEATURE DETAIL PAGE                                      -->
+      <!-- ================================================================ -->
+      <section id="feature-detail-view" class="hidden max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="feature-back-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500/50 text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span id="feature-back-label">Back to Feature Guide</span>
+          </button>
+          <button id="open-all-features-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500/50 text-slate-700 dark:text-slate-200 transition">
+            All Features
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2" id="fdet-badges"></div>
+          <h2 id="fdet-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+          <p id="fdet-summary" class="text-slate-600 dark:text-slate-400 text-sm sm:text-base"></p>
+        </div>
+
+        <!-- Detailed Explanation -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-6 space-y-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">How It Works &amp; Why It Matters</h3>
+          <p id="fdet-explanation" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-300"></p>
+        </div>
+
+        <!-- Syntax Snippet -->
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-100/80 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">Minimal Syntax Example</span>
+            <button id="copy-feature-snippet-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-slate-700 dark:text-slate-200 transition">
+              <span id="copy-feature-snippet-label">Copy Snippet</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 overflow-x-auto bg-slate-50/70 dark:bg-[#0b1120]">
+            <pre class="font-mono text-xs sm:text-[13.5px] leading-relaxed"><code id="fdet-snippet"></code></pre>
+          </div>
+        </div>
+
+        <!-- Benefits & Common Pitfall -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Key Advantages</h3>
+            <ul id="fdet-benefits" class="space-y-2 text-sm text-slate-700 dark:text-slate-300"></ul>
+          </div>
+          <div class="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Common Pitfall</h3>
+            <p id="fdet-pitfall" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+          </div>
+        </div>
+
+        <!-- Related Patterns Using This Feature -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-6 space-y-4">
+          <h3 class="text-base sm:text-lg font-bold">Patterns Using This Feature</h3>
+          <div id="fdet-related-patterns" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
   <!-- Application Data & Logic -->
   <script>
     // =========================================================================
-    // 1. CATEGORIES (All 14 GeeksforGeeks-inspired C++ Categories)
+    // 1. CATEGORIES (14 Clean Engineering Categories, 3 Patterns Each = 42)
     // =========================================================================
     const CATEGORIES = [
-      { id: 'basic',      name: 'Basic C++ Programs' },
-      { id: 'control',    name: 'Control Flow Programs' },
-      { id: 'patterns',   name: 'Pattern Printing Programs' },
-      { id: 'functions',  name: 'Function & Template Programs' },
-      { id: 'arrays',     name: 'Array & Span Programs' },
-      { id: 'matrix',     name: 'Matrix Programs' },
-      { id: 'pointers',   name: 'Pointers & Memory (Smart Pointers)' },
-      { id: 'strings',    name: 'String & String View Programs' },
-      { id: 'oop',        name: 'Structs, Classes & OOP' },
-      { id: 'stl',        name: 'STL & Ranges Programs' },
-      { id: 'searchsort', name: 'Searching & Sorting Programs' },
-      { id: 'errors',     name: 'Error & Exception Handling' },
-      { id: 'chrono',     name: 'Date & Time (std::chrono)' },
-      { id: 'misc',       name: 'Miscellaneous Programs' },
+      { id: 'basic',      name: 'Core Syntax' },
+      { id: 'control',    name: 'Control Flow' },
+      { id: 'patterns',   name: 'Formatted Output' },
+      { id: 'functions',  name: 'Functions & Templates' },
+      { id: 'arrays',     name: 'Arrays & Views' },
+      { id: 'matrix',     name: 'Matrices' },
+      { id: 'pointers',   name: 'Memory & Ownership' },
+      { id: 'strings',    name: 'Strings & Parsing' },
+      { id: 'oop',        name: 'Types & OOP' },
+      { id: 'stl',        name: 'STL & Pipelines' },
+      { id: 'searchsort', name: 'Search & Sort' },
+      { id: 'errors',     name: 'Error Handling' },
+      { id: 'chrono',     name: 'Date & Time' },
+      { id: 'misc',       name: 'Systems & Utilities' }
     ];
 
     // =========================================================================
-    // 2. EXAMPLES DATASET (32 Complete Modern C++17/20/23 Examples)
+    // 2. FEATURES CATALOG (33 Dedicated Feature Explanation Pages)
+    // =========================================================================
+    const FEATURES = [
+      {
+        id: 'structured-bindings',
+        name: 'Structured Bindings',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Unpack structs, pairs, tuples, and fixed arrays into named local variables in one statement.',
+        explanation: 'Structured bindings let you bind multiple identifiers directly to the elements of an array, tuple-like object, or aggregate struct. They eliminate cryptic .first/.second or std::get<0>() accesses and work cleanly with const auto& in range-based for loops.',
+        snippet: `auto [id, name] = std::pair{42, "Engine"};\nfor (const auto& [k, v] : my_map) {\n    std::cout << k << ": " << v << '\\n';\n}`,
+        benefits: [
+          'Replaces verbose .first / .second and std::tie boilerplate.',
+          'Works seamlessly with std::pair, std::tuple, std::array, and plain structs.',
+          'Supports references (auto&) to avoid copies or mutate fields in place.'
+        ],
+        pitfall: 'Writing for (auto [k, v] : map) copies every key and value! Always use const auto& [k, v] when only reading.'
+      },
+      {
+        id: 'std-print',
+        name: 'std::print / std::println',
+        standard: 'C++23',
+        header: '<print>',
+        summary: 'Type-safe, fast, format-string console output without iostream boilerplate.',
+        explanation: 'Introduced in C++23, std::print and std::println combine the compile-time format-string safety of std::format with direct, buffered output. They avoid the verbosity of operator<< chaining and the accidental flushing overhead of std::endl.',
+        snippet: `#include <print>\nstd::println("User {} has score {:.1f}", "Ada", 98.5);`,
+        benefits: [
+          'Compile-time checked format strings prevent printf-style undefined behavior.',
+          'Faster and generates smaller binaries than <iostream>.',
+          'Full Unicode support across platforms.'
+        ],
+        pitfall: 'Requires a C++23-capable standard library (GCC 14+, Clang 18+ with libc++, or MSVC 19.37+).'
+      },
+      {
+        id: 'std-swap',
+        name: 'std::swap',
+        standard: 'C++17',
+        header: '<utility>',
+        summary: 'Move-aware value exchange that respects custom ADL overloads.',
+        explanation: 'std::swap exchanges two values using move construction and move assignment rather than expensive deep copies. In generic code, calling using std::swap; swap(a, b); allows user-defined types to provide specialized O(1) swap routines via Argument-Dependent Lookup.',
+        snippet: `std::swap(left, right); // Uses move semantics under the hood`,
+        benefits: [
+          'Zero deep copies for movable types like std::vector or std::string.',
+          'Constexpr-enabled since C++20 for compile-time algorithms.',
+          'Foundation for strong exception-safety guarantees (copy-and-swap idiom).'
+        ],
+        pitfall: 'Avoid writing manual temp-variable swaps in generic code; you bypass move optimizations and custom swaps.'
+      },
+      {
+        id: 'user-literals',
+        name: 'User-Defined Literals',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Attach strongly typed units or domain meaning directly to numeric and string literals.',
+        explanation: 'User-defined literals (UDLs) allow custom suffixes like _F, _ms, or _km to invoke a constexpr conversion operator at compile time. The standard library uses them extensively (e.g., 500ms, "hello"sv).',
+        snippet: `constexpr double operator""_F(long double f) noexcept {\n    return static_cast<double>((f - 32.0L) * 5.0L / 9.0L);\n}\nconstexpr double c = 212.0_F;`,
+        benefits: [
+          'Makes physical units self-documenting at the call site.',
+          'Evaluated at compile time when marked constexpr.',
+          'Prevents unit-mismatch bugs (like passing seconds where milliseconds are expected).'
+        ],
+        pitfall: 'Custom literal suffixes must start with an underscore (_); suffixes without a leading underscore are reserved for the C++ standard library.'
+      },
+      {
+        id: 'constexpr-consteval',
+        name: 'constexpr & consteval',
+        standard: 'C++20',
+        header: 'Core Language',
+        summary: 'Shift computation from runtime to compile time for zero runtime overhead.',
+        explanation: 'constexpr marks a function or variable as eligible for compile-time evaluation when given constant inputs, while still callable at runtime. C++20 adds consteval ("immediate functions"), which strictly require compile-time evaluation and trigger a compiler error if called with runtime-only data.',
+        snippet: `consteval int square_ct(int x) noexcept { return x * x; }\nconstexpr int val = square_ct(12); // Guaranteed compile-time`,
+        benefits: [
+          'Zero runtime CPU cost for constant tables, math, and validation.',
+          'Enables compile-time unit tests via static_assert.',
+          'C++20 allows constexpr std::vector, std::string, and most <algorithm> calls.'
+        ],
+        pitfall: 'Marking a function constexpr does not guarantee compile-time execution unless the result is stored in a constexpr variable or constant expression.'
+      },
+      {
+        id: 'std-format',
+        name: 'std::format',
+        standard: 'C++20',
+        header: '<format>',
+        summary: 'Modern, type-safe, Python-style string formatting without stream state mutation.',
+        explanation: 'std::format replaces both unsafe printf() and stateful iostream manipulators (std::fixed, std::setw, std::setprecision). Format strings are validated at compile time, and custom types can opt in by specializing std::formatter.',
+        snippet: `std::string s = std::format("{:>10} | {:.2f}", "Total", 42.195);`,
+        benefits: [
+          'Compile-time format string validation catches type mismatches early.',
+          'Never mutates global stream formatting flags.',
+          'Supports width, alignment (<, ^, >), padding, and chrono timestamps.'
+        ],
+        pitfall: 'If your format string is only known at runtime, use std::vformat instead of std::format.'
+      },
+      {
+        id: 'nodiscard-noexcept',
+        name: '[[nodiscard]] & noexcept',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Compiler-enforced return-value usage and non-throwing guarantees.',
+        explanation: '[[nodiscard]] instructs the compiler to emit a warning if a caller invokes a function and ignores its return value (vital for error types and pure computations). noexcept declares that a function will not emit exceptions, enabling move optimizations in STL containers like std::vector.',
+        snippet: `[[nodiscard]] constexpr int compute(int x) noexcept {\n    return x * 2;\n}`,
+        benefits: [
+          'Prevents silent bugs from ignored error codes, std::expected, or pure functions.',
+          'noexcept move constructors allow std::vector to move instead of copy during reallocation.',
+          'Can include a custom reason message in C++20: [[nodiscard("handle error")]].'
+        ],
+        pitfall: 'If a noexcept function throws an exception that escapes it, std::terminate() is called immediately without stack unwinding.'
+      },
+      {
+        id: 'if-init',
+        name: 'if / switch with Initializer',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Declare and scope temporary lookup variables strictly inside an if or switch block.',
+        explanation: 'C++17 lets you write if (init; condition) so variables like map iterators, lock guards, or optional results do not leak into the enclosing scope. The variable stays alive across both the if and else branches, then destroys deterministically.',
+        snippet: `if (auto it = cfg.find(key); it != cfg.end()) {\n    use(it->second);\n} // it is out of scope here`,
+        benefits: [
+          'Keeps enclosing scopes clean and prevents accidental reuse of invalid iterators.',
+          'Pairs naturally with std::lock_guard and std::optional.',
+          'Reduces variable lifetime, improving readability and RAII determinism.'
+        ],
+        pitfall: 'Keep the initializer concise; overly complex expressions inside if (...) can hurt readability.'
+      },
+      {
+        id: 'ranges-views',
+        name: 'Ranges Views & Pipelines',
+        standard: 'C++20',
+        header: '<ranges>',
+        summary: 'Lazy, zero-allocation data transformation pipelines composed with the pipe (|) operator.',
+        explanation: 'Views (std::views::iota, filter, transform, reverse, split, take) are lightweight, non-owning adaptors that evaluate elements on demand as you iterate. Chaining views with | avoids allocating intermediate containers.',
+        snippet: `auto evens = nums\n    | std::views::filter([](int n) { return n % 2 == 0; })\n    | std::views::transform([](int n) { return n * n; });`,
+        benefits: [
+          'Zero intermediate heap allocations; elements are computed lazily.',
+          'Reads left-to-right like functional data pipelines.',
+          'O(1) to construct and copy.'
+        ],
+        pitfall: 'Never return a view that references a local temporary container—views are non-owning and will dangle.'
+      },
+      {
+        id: 'ranges-algos',
+        name: 'std::ranges Algorithms',
+        standard: 'C++20',
+        header: '<algorithm>',
+        summary: 'Constrained, container-friendly algorithms with built-in projection support.',
+        explanation: 'C++20 upgrades classic <algorithm> functions into the std::ranges namespace (sort, reverse, equal, lower_bound, minmax_element, partial_sort). They accept containers directly instead of .begin()/.end() pairs and support projections (like &User::score) to avoid writing boilerplate comparator lambdas.',
+        snippet: `std::ranges::sort(users, std::ranges::greater{}, &User::score);`,
+        benefits: [
+          'Eliminates mismatched-iterator bugs between two different containers.',
+          'Projections drastically simplify sorting and searching structs by member fields.',
+          'Concept-constrained for clearer compile-time diagnostics.'
+        ],
+        pitfall: 'Do not pass a rvalue container to a range algorithm that returns an iterator—it returns std::ranges::dangling to protect you.'
+      },
+      {
+        id: 'numeric-algos',
+        name: 'Modern <numeric> Utilities',
+        standard: 'C++17',
+        header: '<numeric>',
+        summary: 'Standard math and prefix-sum algorithms like std::gcd, std::lcm, and std::inclusive_scan.',
+        explanation: 'The <numeric> header provides battle-tested mathematical building blocks. C++17 added constexpr std::gcd, std::lcm, std::reduce, and std::inclusive_scan / exclusive_scan (which also support parallel execution policies).',
+        snippet: `constexpr int g = std::gcd(36, 60);\nstd::inclusive_scan(in.begin(), in.end(), out.begin());`,
+        benefits: [
+          'Overflow-aware standard implementations (e.g., std::lcm divides before multiplying).',
+          'std::inclusive_scan and std::reduce express intent better than manual accumulator loops.',
+          'Ready for parallel execution policies (std::execution::par).'
+        ],
+        pitfall: 'In std::accumulate, pass 0.0 (double) instead of 0 (int) when summing floating-point numbers to avoid silent truncation.'
+      },
+      {
+        id: 'std-exchange',
+        name: 'std::exchange',
+        standard: 'C++17',
+        header: '<utility>',
+        summary: 'Atomically (in expression order) assign a new value and return the previous value.',
+        explanation: 'std::exchange(obj, new_val) replaces obj with new_val and returns the old value of obj. It shines in iterative state transitions (like Fibonacci), move constructors (nulling out source pointers), and flag resets.',
+        snippet: `a = std::exchange(b, a + b); // Updates b, assigns old b to a`,
+        benefits: [
+          'Eliminates temporary variables in state-transition loops.',
+          'Ideal for writing concise, bug-free move constructors (ptr_ = std::exchange(other.ptr_, nullptr)).',
+          'Constexpr-ready since C++20.'
+        ],
+        pitfall: 'std::exchange is NOT a thread-safe atomic operation—use std::atomic::exchange for concurrent code.'
+      },
+      {
+        id: 'fold-expressions',
+        name: 'Fold Expressions',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Reduce variadic template parameter packs in a single concise expression.',
+        explanation: 'Before C++17, reducing a variadic parameter pack required recursive template instantiations and a base-case overload. Fold expressions let you apply any binary operator (+, *, &&, ||, ,) directly across the entire pack.',
+        snippet: `template <typename... Args>\nconstexpr auto sum(Args... args) { return (args + ... + 0); }`,
+        benefits: [
+          'Replaces recursive variadic templates with one readable line.',
+          'Faster compilation because fewer template instantiations are created.',
+          'Binary folds like (args + ... + 0) safely handle empty parameter packs.'
+        ],
+        pitfall: 'Unary folds like (args + ...) fail to compile on empty packs for most operators (except &&, ||, and comma).'
+      },
+      {
+        id: 'concepts',
+        name: 'C++20 Concepts',
+        standard: 'C++20',
+        header: '<concepts>',
+        summary: 'Named compile-time constraints on template parameters for clear interfaces and errors.',
+        explanation: 'Concepts replace cryptic SFINAE (std::enable_if) hacks with readable boolean predicates on types. They validate template arguments at the call site, producing concise compiler errors and enabling clean function overloading by type capabilities.',
+        snippet: `template <typename T>\nconcept Numeric = std::integral<T> || std::floating_point<T>;\n\ntemplate <Numeric T> T clamp_zero(T v) { return v < 0 ? 0 : v; }`,
+        benefits: [
+          'Turns hundreds of lines of template error noise into a single clear message.',
+          'Self-documents template requirements directly in the function signature.',
+          'Supports terse abbreviated function templates: void f(std::integral auto x).'
+        ],
+        pitfall: 'Don’t over-constrain templates to a single concrete type when a standard concept like std::ranges::input_range is more flexible.'
+      },
+      {
+        id: 'if-constexpr',
+        name: 'if constexpr',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Compile-time branching that discards untaken branches during template instantiation.',
+        explanation: 'With if constexpr, the condition is evaluated at compile time, and the false branch is completely discarded—meaning code inside the untaken branch doesn’t even need to be valid for the current template type.',
+        snippet: `if constexpr (std::is_integral_v<T>) {\n    return x % 2 == 0;\n} else {\n    return std::fmod(x, 2.0) == 0.0;\n}`,
+        benefits: [
+          'Replaces tag dispatching and multiple SFINAE overloads with linear, readable code.',
+          'Pairs seamlessly with std::visit for handling std::variant alternatives.',
+          'Zero runtime branching overhead.'
+        ],
+        pitfall: 'In an else branch with static_assert(false) (pre-C++23), use a dependent false helper or C++23 static_assert(false) so it doesn’t fire prematurely.'
+      },
+      {
+        id: 'string-view',
+        name: 'std::string_view',
+        standard: 'C++17',
+        header: '<string_view>',
+        summary: 'Non-owning, zero-allocation read-only view over any contiguous character sequence.',
+        explanation: 'std::string_view stores just a (const char*, size_t) pair. Passing it by value allows a function to accept string literals, std::string, or substrings without ever allocating heap memory. Operations like .substr() are O(1).',
+        snippet: `bool has_prefix(std::string_view sv, std::string_view pre) {\n    return sv.starts_with(pre); // C++20\n}`,
+        benefits: [
+          'Eliminates hidden std::string heap allocations when passing string literals.',
+          'O(1) slicing with .substr(), .remove_prefix(), and .remove_suffix().',
+          'Pass by value (fits in two CPU registers).'
+        ],
+        pitfall: 'A std::string_view is NOT guaranteed to be null-terminated—never pass sv.data() to C APIs expecting a null-terminated string, and never view a temporary std::string that goes out of scope.'
+      },
+      {
+        id: 'std-span',
+        name: 'std::span',
+        standard: 'C++20',
+        header: '<span>',
+        summary: 'Bounds-aware, non-owning view over any contiguous array, std::array, or std::vector.',
+        explanation: 'std::span<T> replaces the error-prone C idiom of passing (T* ptr, size_t len) separately. It works uniformly with C arrays, std::array, and std::vector, supports range-based for loops, and provides O(1) .subspan() slicing.',
+        snippet: `int sum_slice(std::span<const int> data) {\n    return std::accumulate(data.begin(), data.end(), 0);\n}`,
+        benefits: [
+          'Eliminates array-to-pointer decay and mismatched length bugs.',
+          'Decouples algorithms from the caller’s choice of contiguous container.',
+          'Zero overhead: just a pointer and a size (or pointer alone for fixed extents).'
+        ],
+        pitfall: 'Like string_view, std::span does not own memory—ensure the underlying vector or array outlives the span.'
+      },
+      {
+        id: 'smart-pointers',
+        name: 'Smart Pointers & RAII',
+        standard: 'C++17',
+        header: '<memory>',
+        summary: 'Automatic, exception-safe heap ownership via std::unique_ptr and std::shared_ptr.',
+        explanation: 'Smart pointers tie heap memory (and custom OS/file handles) to stack object lifetimes (RAII). std::unique_ptr models exclusive ownership with zero runtime overhead over a raw pointer; std::shared_ptr models shared ownership via atomic reference counting.',
+        snippet: `auto conn = std::make_unique<Connection>("db.local");\nauto cache = std::make_shared<Cache>(1024);`,
+        benefits: [
+          'Virtually eliminates memory leaks and double-free bugs, even when exceptions are thrown.',
+          'Documents ownership semantics directly in function signatures.',
+          'Custom deleters let unique_ptr manage FILE*, sockets, or OS handles safely.'
+        ],
+        pitfall: 'Watch out for cyclic std::shared_ptr references (A owns B, B owns A), which leak memory—break cycles using std::weak_ptr.'
+      },
+      {
+        id: 'move-semantics',
+        name: 'Move Semantics',
+        standard: 'C++17',
+        header: '<utility>',
+        summary: 'Transfer ownership of resources in O(1) instead of performing expensive deep copies.',
+        explanation: 'Move semantics let objects steal internal buffers (like a std::string’s heap buffer or a std::unique_ptr’s pointer) from temporaries or explicitly moved-from objects using std::move. This makes returning large containers by value virtually free.',
+        snippet: `explicit Service(std::string name) : name_(std::move(name)) {}`,
+        benefits: [
+          'Avoids redundant heap allocations and memcpy operations.',
+          'Enables move-only types like std::unique_ptr and std::jthread.',
+          'Works hand-in-hand with Copy Elision / RVO.'
+        ],
+        pitfall: 'Do NOT write return std::move(local_var);—it can actually inhibit Named Return Value Optimization (NRVO). Just write return local_var;.'
+      },
+      {
+        id: 'pimpl',
+        name: 'PIMPL Idiom',
+        standard: 'C++17',
+        header: '<memory>',
+        summary: 'Hide private class fields behind a std::unique_ptr<Impl> compilation firewall.',
+        explanation: 'Pointer to Implementation (PIMPL) moves private data members and heavy third-party headers out of a public header into a forward-declared struct Impl defined only in the .cpp file. Callers don’t need to recompile when private internals change.',
+        snippet: `class Widget {\npublic:\n    Widget();\n    ~Widget(); // Defined in .cpp where Impl is complete\nprivate:\n    struct Impl;\n    std::unique_ptr<Impl> pimpl_;\n};`,
+        benefits: [
+          'Dramatically reduces build times in large C++ codebases.',
+          'Preserves binary (ABI) compatibility across library versions.',
+          'Keeps OS-specific headers out of public APIs.'
+        ],
+        pitfall: 'You must declare ~Widget() in the header and write Widget::~Widget() = default; in the .cpp file; otherwise unique_ptr tries to delete an incomplete type.'
+      },
+      {
+        id: 'invocable-lambdas',
+        name: 'Lambdas & std::invocable',
+        standard: 'C++20',
+        header: '<concepts>',
+        summary: 'Zero-overhead inline callables, generic lambdas, and concept-constrained callbacks.',
+        explanation: 'Modern lambdas can capture local state, use generic auto parameters, and (since C++20) stateless lambdas are default-constructible and usable inside decltype(). Constraining template callbacks with std::invocable gives full inlining without std::function overhead.',
+        snippet: `template <std::invocable<int> Fn>\nvoid apply(int x, Fn&& fn) { fn(x); }`,
+        benefits: [
+          'Compiler can inline templated lambdas completely—zero virtual call or heap overhead.',
+          'C++20 stateless lambdas can serve directly as std::set / std::map comparators.',
+          'Captures replace awkward void* user-data pointers from C callbacks.'
+        ],
+        pitfall: 'Never capture local variables by reference ([&]) in a lambda that outlives the current scope (e.g., async callbacks or stored tasks).'
+      },
+      {
+        id: 'charconv',
+        name: 'std::from_chars',
+        standard: 'C++17',
+        header: '<charconv>',
+        summary: 'Ultra-fast, locale-independent, non-throwing number parsing without allocations.',
+        explanation: 'std::from_chars parses integers and floats directly from a character buffer (like a std::string_view) without allocating memory, consulting global locales, or throwing exceptions. It returns a pointer to the first unparsed character and an error code.',
+        snippet: `int val{};\nauto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), val);`,
+        benefits: [
+          'Often 5x–10x faster than std::stoi or std::stringstream.',
+          'Completely locale-independent and noexcept.',
+          'Works directly on non-null-terminated std::string_view slices.'
+        ],
+        pitfall: 'Check both ec == std::errc{} AND ptr == sv.data() + sv.size() if you want to reject trailing garbage like "42abc".'
+      },
+      {
+        id: 'designated-init',
+        name: 'Designated Initializers',
+        standard: 'C++20',
+        header: 'Core Language',
+        summary: 'Initialize struct fields by explicit name for crystal-clear aggregate construction.',
+        explanation: 'C++20 brings named member initialization to C++ aggregates: Config{.host = "localhost", .port = 8080}. Unspecified fields are automatically value-initialized (zeroed/defaulted), and the compiler enforces declaration order.',
+        snippet: `struct Config { std::string host; int port = 80; };\nConfig cfg{.host = "api.local", .port = 443};`,
+        benefits: [
+          'Self-documenting call sites—no guessing what a boolean or integer argument means.',
+          'Catches field-reordering mistakes at compile time.',
+          'Eliminates the need to write boilerplate constructors for simple data structs.'
+        ],
+        pitfall: 'In C++20 (unlike C), designated initializers must appear in the exact order members are declared in the struct.'
+      },
+      {
+        id: 'spaceship-op',
+        name: 'Spaceship Operator (<=>)',
+        standard: 'C++20',
+        header: '<compare>',
+        summary: 'Generate all six comparison operators (==, !=, <, <=, >, >=) in one line.',
+        explanation: 'Defaulting operator<=> on a class or struct automatically performs member-wise lexicographical comparison and synthesizes all relational and equality operators. Defaulting operator== alone also synthesizes operator!=.',
+        snippet: `struct Version {\n    int major, minor;\n    auto operator<=>(const Version&) const = default;\n};`,
+        benefits: [
+          'Cuts six repetitive comparison operator overloads down to a single line.',
+          'Distinguishes strong_ordering, weak_ordering, and partial_ordering (e.g., NaN floats).',
+          'Enables symmetric mixed-type comparisons automatically.'
+        ],
+        pitfall: 'If you write a custom (non-defaulted) operator<=>, you must also define operator== separately for equality checks.'
+      },
+      {
+        id: 'magic-statics',
+        name: 'Thread-Safe Local Statics',
+        standard: 'C++17',
+        header: 'Core Language',
+        summary: 'Guaranteed thread-safe lazy initialization for function-local static objects.',
+        explanation: 'Since C++11, the standard guarantees that if multiple threads enter a function simultaneously, a local static variable is initialized exactly once while other threads safely wait. This powers Meyers’ Singleton without manual mutexes.',
+        snippet: `Logger& Logger::instance() {\n    static Logger inst; // Thread-safe lazy init\n    return inst;\n}`,
+        benefits: [
+          'Zero manual double-checked locking or mutex boilerplate.',
+          'Lazily constructed on first use, avoiding the static initialization order fiasco.',
+          'Automatically destroyed at program exit.'
+        ],
+        pitfall: 'Initialization is thread-safe, but subsequent concurrent method calls on the returned object still need their own synchronization if they mutate state.'
+      },
+      {
+        id: 'ranges-to',
+        name: 'std::ranges::to',
+        standard: 'C++23',
+        header: '<ranges>',
+        summary: 'Materialize any lazy range or view pipeline directly into an STL container.',
+        explanation: 'C++20 introduced lazy views, and C++23 completes the story with std::ranges::to<Container>(). You can pipe any view directly into a std::vector, std::set, or std::map without manually passing .begin()/.end() iterators.',
+        snippet: `auto vec = std::views::iota(1, 6)\n    | std::views::transform([](int x) { return x * x; })\n    | std::ranges::to<std::vector>();`,
+        benefits: [
+          'Eliminates awkward iterator-pair construction at the end of range pipelines.',
+          'Automatically reserves capacity when the source range is sized.',
+          'Deduces element types automatically (std::ranges::to<std::map>()).'
+        ],
+        pitfall: 'Only materialize into a container when you actually need to store or reuse the result; otherwise iterate the lazy view directly.'
+      },
+      {
+        id: 'std-expected',
+        name: 'std::expected',
+        standard: 'C++23',
+        header: '<expected>',
+        summary: 'Return either a valid value T or a typed error E without throwing exceptions.',
+        explanation: 'std::expected<T, E> is a vocabulary type for functions that can fail in expected, recoverable ways (parsing, I/O, validation). It carries either the success value or std::unexpected(err) inline with zero heap allocation, and supports monadic chaining (.and_then, .transform, .or_else).',
+        snippet: `std::expected<int, Err> parse(std::string_view s);\nauto out = parse("21").transform([](int x) { return x * 2; });`,
+        benefits: [
+          'Makes error handling explicit in the function signature and type-checked.',
+          'Predictable performance with zero exception-unwinding overhead.',
+          'Monadic combinators prevent deeply nested if-error ladders.'
+        ],
+        pitfall: 'Dereferencing (*res) an expected that holds an error is Undefined Behavior—always check if (res) or use .value() / .value_or().'
+      },
+      {
+        id: 'std-optional',
+        name: 'std::optional',
+        standard: 'C++17',
+        header: '<optional>',
+        summary: 'Type-safe representation of an optional value without magic sentinels or nullptr.',
+        explanation: 'std::optional<T> either holds a value of type T (stored inline on the stack) or is empty (std::nullopt). It replaces ambiguous sentinel values like -1, empty strings, or bool+out-param pairs.',
+        snippet: `std::optional<int> port = find_port("https");\nint active = port.value_or(8080);`,
+        benefits: [
+          'Zero heap allocation; value is stored directly inside the optional.',
+          'Forces callers to consciously handle the "missing value" case.',
+          'C++23 adds monadic .and_then, .transform, and .or_else methods.'
+        ],
+        pitfall: 'Using *opt when !opt.has_value() is Undefined Behavior; prefer .value_or() or check if (opt) first.'
+      },
+      {
+        id: 'chrono-tz',
+        name: 'std::chrono Clocks & Timezones',
+        standard: 'C++20',
+        header: '<chrono>',
+        summary: 'Type-safe durations, steady benchmarking clocks, and thread-safe IANA timezones.',
+        explanation: 'Modern <chrono> separates wall-clock time (system_clock) from monotonic duration measurement (steady_clock). C++20 adds full IANA timezone support via std::chrono::zoned_time and direct std::format integration, making legacy <ctime> obsolete.',
+        snippet: `const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());\nstd::chrono::zoned_time local{std::chrono::current_zone(), now};`,
+        benefits: [
+          'Completely thread-safe, unlike legacy localtime() / gmtime().',
+          'Strongly typed durations prevent ms vs s unit mix-ups.',
+          'steady_clock is immune to NTP or daylight-saving clock jumps.'
+        ],
+        pitfall: 'Never use system_clock to measure elapsed execution time—always use steady_clock so system time adjustments cannot produce negative durations.'
+      },
+      {
+        id: 'chrono-calendar',
+        name: 'Chrono Calendar Types',
+        standard: 'C++20',
+        header: '<chrono>',
+        summary: 'Strongly typed year, month, and day arithmetic with built-in leap-year validation.',
+        explanation: 'C++20 <chrono> introduces calendar types like year_month_day and literals (2024y / February / 29d). Dates are validated via .ok() and leap years via .is_leap(), all usable in constexpr contexts.',
+        snippet: `using namespace std::chrono;\nconstexpr year_month_day d = 2024y / February / 29d;\nstatic_assert(d.ok());`,
+        benefits: [
+          'Prevents swapping day and month integers at compile time.',
+          'Handles Gregorian leap-year rules and month-end arithmetic accurately.',
+          'Converts cleanly to and from sys_days time points.'
+        ],
+        pitfall: 'Creating an invalid date like 2026y / February / 29d does not throw—always verify with .ok() before converting to sys_days.'
+      },
+      {
+        id: 'std-variant',
+        name: 'std::variant & std::visit',
+        standard: 'C++17',
+        header: '<variant>',
+        summary: 'Type-safe discriminated unions (sum types) with exhaustive compile-time visitation.',
+        explanation: 'std::variant<Ts...> holds exactly one value from a fixed list of types at a time, stored inline without heap allocation. Paired with std::visit, the compiler verifies that every possible alternative is handled.',
+        snippet: `using Result = std::variant<std::monostate, double, std::pair<double, double>>;\nstd::visit([](const auto& v) { /* handle each type */ }, res);`,
+        benefits: [
+          'Replaces unsafe C unions and manual type-tag enums.',
+          'Value semantics with zero heap allocation.',
+          'std::monostate cleanly represents an "empty" state.'
+        ],
+        pitfall: 'Calling std::get<T>(v) when the variant holds a different type throws std::bad_variant_access; prefer std::visit or std::get_if<T>(&v).'
+      },
+      {
+        id: 'modern-random',
+        name: 'Modern <random> Engines',
+        standard: 'C++17',
+        header: '<random>',
+        summary: 'Stateless, unbiased PRNG engines and mathematical distributions replacing rand().',
+        explanation: 'C++ separates random bit generation (engines like std::mt19937_64) from value shaping (distributions like std::uniform_real_distribution or std::uniform_int_distribution). Seeding via std::random_device avoids predictable time(0) seeds.',
+        snippet: `std::mt19937_64 rng{std::random_device{}()};\nstd::uniform_real_distribution<double> dist{0.0, 1.0};\ndouble x = dist(rng);`,
+        benefits: [
+          'Eliminates modulo bias (rand() % N) and tiny RAND_MAX limits.',
+          'Engine state is local (not global), making it thread-safe by design.',
+          'Supports normal, Bernoulli, Poisson, and discrete distributions out of the box.'
+        ],
+        pitfall: 'Do not re-instantiate std::mt19937_64 inside a tight loop—construct it once (or thread_local) and reuse it.'
+      },
+      {
+        id: 'std-jthread',
+        name: 'std::jthread & stop_token',
+        standard: 'C++20',
+        header: '<thread>',
+        summary: 'RAII joining thread with built-in cooperative cancellation via std::stop_token.',
+        explanation: 'Unlike std::thread (which calls std::terminate() if destroyed while still joinable), std::jthread automatically requests a stop and joins in its destructor. Workers accept a std::stop_token as their first parameter to exit cleanly on cancellation.',
+        snippet: `std::jthread worker([](std::stop_token st) {\n    while (!st.stop_requested()) { /* work */ }\n}); // Automatically stops and joins at scope exit`,
+        benefits: [
+          'Exception-safe RAII thread lifetime—impossible to forget .join().',
+          'Standardized cooperative cancellation without rolling custom std::atomic<bool> flags.',
+          'Integrates directly with std::condition_variable_any.'
+        ],
+        pitfall: 'Cooperative cancellation only works if the worker loop actually checks st.stop_requested() periodically.'
+      }
+    ];
+
+    const FEATURE_MAP = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+
+    // =========================================================================
+    // 3. PATTERNS DATASET (42 Complete Patterns — 3 per Category)
     // =========================================================================
     const EXAMPLES = [
-      // -------------------- 1. BASIC --------------------
+      // -------------------- 1. CORE SYNTAX (3) --------------------
       {
         id: 'basic-swap',
         category: 'basic',
-        title: 'Swap Two Numbers',
+        title: 'Swap & Unpack',
         standards: ['C++17', 'C++23'],
-        features: ['std::swap', 'Structured Bindings', 'std::print', 'std::pair'],
-        summary: 'Swap values cleanly with std::swap, unpack pairs using structured bindings, and format output with C++23 std::print.',
+        featureIds: ['structured-bindings', 'std-swap', 'std-print'],
+        summary: 'Unpack paired values with structured bindings, swap via move-aware std::swap, and print cleanly with std::println.',
         modernCode: `#include <print>
 #include <utility>
 
 int main() {
     auto [a, b] = std::pair{10, 25};
-    std::println("Before swap: a = {}, b = {}", a, b);
+    std::println("Before: a = {}, b = {}", a, b);
 
     std::swap(a, b);
-    std::println("After swap:  a = {}, b = {}", a, b);
+    std::println("After:  a = {}, b = {}", a, b);
     return 0;
 }`,
         legacyCode: `#include <iostream>
@@ -350,50 +975,41 @@ using namespace std;
 
 int main() {
     int a = 10, b = 25;
-    cout << "Before swap: a = " << a << ", b = " << b << endl;
-
     int temp = a;
     a = b;
     b = temp;
-
-    cout << "After swap:  a = " << a << ", b = " << b << endl;
+    cout << "After: a = " << a << ", b = " << b << endl;
     return 0;
 }`,
-        output: `Before swap: a = 10, b = 25
-After swap:  a = 25, b = 10`,
-        breakdown: [
-          { term: 'Structured Bindings (C++17)', desc: 'auto [a, b] = std::pair{10, 25}; unpacks tuple-like objects into named local variables with CTAD (Class Template Argument Deduction).' },
-          { term: 'std::swap (<utility>)', desc: 'Uses move semantics under the hood for complex types, avoiding expensive deep copies.' },
-          { term: 'std::println (C++23)', desc: 'Type-safe, faster, and more readable than iostreams (cout <<) and avoids flushing overhead caused by std::endl.' }
-        ],
-        interview: 'Always prefer std::swap over manual temporary variables—it leverages move semantics automatically and respects custom ADL (Argument-Dependent Lookup) overloads for user-defined types.'
+        output: `Before: a = 10, b = 25
+After:  a = 25, b = 10`,
+        interview: 'Prefer std::swap over manual temp variables—it uses move semantics automatically and respects custom ADL overloads for complex types.'
       },
       {
-        id: 'basic-temp-ci',
+        id: 'basic-literals',
         category: 'basic',
-        title: 'Fahrenheit to Celsius & Compound Interest',
+        title: 'Unit Literals',
         standards: ['C++17', 'C++20'],
-        features: ['constexpr', '[[nodiscard]]', 'std::format', 'User-Defined Literals'],
-        summary: 'Perform compile-time temperature conversion with user-defined literals and compute compound interest with std::format.',
+        featureIds: ['user-literals', 'constexpr-consteval', 'std-format', 'nodiscard-noexcept'],
+        summary: 'Encode physical units in the type system with constexpr user-defined literals and format outputs with std::format.',
         modernCode: `#include <cmath>
 #include <format>
 #include <iostream>
 
-// User-defined literal for Fahrenheit
 [[nodiscard]] constexpr double operator""_F(long double f) noexcept {
     return static_cast<double>((f - 32.0L) * 5.0L / 9.0L);
 }
 
-[[nodiscard]] double compound_interest(double principal, double rate, int years) noexcept {
+[[nodiscard]] double compound_gain(double principal, double rate, int years) noexcept {
     return principal * std::pow(1.0 + rate / 100.0, years) - principal;
 }
 
 int main() {
     constexpr double boiling_c = 212.0_F;
-    const double ci = compound_interest(10000.0, 5.5, 3);
+    const double gain = compound_gain(10000.0, 5.5, 3);
 
-    std::cout << std::format("212°F in Celsius: {:.2f}°C\\n", boiling_c);
-    std::cout << std::format("Compound Interest: \${:.2f}\\n", ci);
+    std::cout << std::format("212F = {:.2f}C\\n", boiling_c);
+    std::cout << std::format("Gain = USD {:.2f}\\n", gain);
     return 0;
 }`,
         legacyCode: `#include <iostream>
@@ -402,34 +1018,59 @@ int main() {
 using namespace std;
 
 int main() {
-    double f = 212.0;
-    double c = (f - 32.0) * 5.0 / 9.0;
-    double p = 10000.0, r = 5.5, t = 3.0;
-    double ci = p * pow(1 + r / 100, t) - p;
-
-    cout << fixed << setprecision(2);
-    cout << "212°F in Celsius: " << c << "°C\\n";
-    cout << "Compound Interest: $" << ci << "\\n";
+    double c = (212.0 - 32.0) * 5.0 / 9.0;
+    double gain = 10000.0 * pow(1.055, 3) - 10000.0;
+    cout << fixed << setprecision(2) << c << " " << gain << "\\n";
     return 0;
 }`,
-        output: `212°F in Celsius: 100.00°C
-Compound Interest: $1742.41`,
-        breakdown: [
-          { term: 'User-Defined Literals', desc: '212.0_F makes physical units self-documenting and prevents unit-mismatch bugs at compile time.' },
-          { term: 'constexpr & [[nodiscard]]', desc: 'Evaluates boiling_c at compile time with zero runtime cost, while [[nodiscard]] warns if a caller ignores the return value.' },
-          { term: 'std::format (C++20)', desc: 'Replaces stateful iomanipulators (std::fixed, std::setprecision) with clean, Python-style format specifiers.' }
-        ],
-        interview: 'Mention that std::format avoids mutating global stream state (unlike std::setprecision), making formatting thread-safe and less error-prone.'
+        output: `212F = 100.00C
+Gain = USD 1742.41`,
+        interview: 'std::format avoids mutating global stream state (unlike std::setprecision), making formatting cleaner and thread-safe.'
+      },
+      {
+        id: 'basic-scoped-init',
+        category: 'basic',
+        title: 'Scoped Init',
+        standards: ['C++17', 'C++20'],
+        featureIds: ['if-init', 'structured-bindings', 'std-format'],
+        summary: 'Restrict temporary lookup iterators and status values strictly to the if/else block that consumes them.',
+        modernCode: `#include <format>
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    std::map<std::string, int> limits{{"retries", 3}, {"timeout_ms", 500}};
+
+    if (const auto [it, inserted] = limits.try_emplace("workers", 8); inserted) {
+        std::cout << std::format("Inserted {} = {}\\n", it->first, it->second);
+    } else {
+        std::cout << std::format("Existing {} = {}\\n", it->first, it->second);
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <map>
+using namespace std;
+
+int main() {
+    map<string, int> limits;
+    pair<map<string, int>::iterator, bool> res = limits.insert(make_pair("workers", 8));
+    if (res.second) cout << "Inserted " << res.first->second << endl;
+    return 0;
+}`,
+        output: `Inserted workers = 8`,
+        interview: 'Combining try_emplace with structured bindings and if-initializers avoids constructing unused values and keeps iterators tightly scoped.'
       },
 
-      // -------------------- 2. CONTROL FLOW --------------------
+      // -------------------- 2. CONTROL FLOW (3) --------------------
       {
         id: 'control-primes',
         category: 'control',
-        title: 'Primes in a Given Range',
+        title: 'Lazy Prime Sieve',
         standards: ['C++20'],
-        features: ['std::views::iota', 'std::views::filter', 'constexpr', 'noexcept'],
-        summary: 'Generate primes in [l, r] using a lazy C++20 ranges pipeline and an overflow-safe O(sqrt(n)) primality check.',
+        featureIds: ['ranges-views', 'constexpr-consteval', 'nodiscard-noexcept'],
+        summary: 'Stream prime numbers in [l, r] using a lazy iota/filter pipeline and an overflow-safe O(sqrt(n)) check.',
         modernCode: `#include <iostream>
 #include <ranges>
 #include <vector>
@@ -444,104 +1085,77 @@ Compound Interest: $1742.41`,
     return true;
 }
 
-[[nodiscard]] std::vector<int> find_primes(int l, int r) {
+[[nodiscard]] std::vector<int> primes_in_range(int l, int r) {
     if (l > r) return {};
     auto view = std::views::iota(l, r + 1) | std::views::filter(is_prime);
     return {view.begin(), view.end()};
 }
 
 int main() {
-    for (const int p : find_primes(10, 30)) {
-        std::cout << p << ' ';
-    }
+    for (int p : primes_in_range(10, 30)) std::cout << p << ' ';
     std::cout << '\\n';
     return 0;
 }`,
         legacyCode: `#include <stdio.h>
-#include <stdbool.h>
-
 bool isPrime(int n) {
     if (n <= 1) return false;
-    for (int i = 2; i < n; i++) {
+    for (int i = 2; i < n; i++)
         if (n % i == 0) return false;
-    }
     return true;
 }
-
 int main() {
-    for (int i = 10; i <= 30; i++) {
+    for (int i = 10; i <= 30; i++)
         if (isPrime(i)) printf("%d ", i);
-    }
     return 0;
 }`,
         output: `11 13 17 19 23 29`,
-        breakdown: [
-          { term: 'std::views::iota & filter (C++20)', desc: 'Creates a lazy range of integers [l, r] filtered by is_prime without allocating intermediate arrays.' },
-          { term: 'i <= n / i Optimization', desc: 'Reduces complexity from O(n) to O(sqrt(n)) while avoiding signed integer overflow that i * i <= n can trigger near INT_MAX.' },
-          { term: 'Separation of Concerns', desc: 'Returning std::vector<int> instead of printing inside the algorithm makes the function unit-testable and reusable.' }
-        ],
-        interview: 'Highlight both the algorithmic upgrade (O(sqrt(n)) + overflow safety) and how C++20 views separate data generation from consumption.'
+        interview: 'Checking i <= n / i cuts complexity from O(n) to O(sqrt(n)) while avoiding signed integer overflow near INT_MAX.'
       },
       {
-        id: 'control-gcd-lcm',
+        id: 'control-gcd',
         category: 'control',
-        title: 'GCD & LCM of Two Numbers',
+        title: 'Compile-Time GCD',
         standards: ['C++17'],
-        features: ['std::gcd', 'std::lcm', 'constexpr', '<numeric>'],
-        summary: 'Compute Greatest Common Divisor and Least Common Multiple at compile time using standard <numeric> utilities.',
+        featureIds: ['numeric-algos', 'constexpr-consteval'],
+        summary: 'Evaluate Greatest Common Divisor and overflow-safe LCM at compile time via <numeric>.',
         modernCode: `#include <iostream>
 #include <numeric>
 
 int main() {
-    constexpr int a = 36;
-    constexpr int b = 60;
-
+    constexpr int a = 36, b = 60;
     constexpr int g = std::gcd(a, b);
     constexpr int l = std::lcm(a, b);
 
-    std::cout << "GCD(" << a << ", " << b << ") = " << g << '\\n';
-    std::cout << "LCM(" << a << ", " << b << ") = " << l << '\\n';
+    std::cout << "GCD = " << g << ", LCM = " << l << '\\n';
     return 0;
 }`,
         legacyCode: `#include <iostream>
 using namespace std;
 
 int gcd(int a, int b) {
-    while (b != 0) {
-        int t = b;
-        b = a % b;
-        a = t;
-    }
+    while (b != 0) { int t = b; b = a % b; a = t; }
     return a;
 }
-
 int main() {
-    int a = 36, b = 60;
-    int g = gcd(a, b);
-    int l = (a * b) / g; // Risk of overflow!
-    cout << "GCD = " << g << "\\nLCM = " << l << "\\n";
+    int g = gcd(36, 60);
+    cout << "GCD = " << g << ", LCM = " << (36 * 60) / g << endl;
     return 0;
 }`,
-        output: `GCD(36, 60) = 12
-LCM(36, 60) = 180`,
-        breakdown: [
-          { term: 'std::gcd & std::lcm (C++17)', desc: 'Standard library implementations handle negative numbers, zero edge cases, and divide before multiplying to prevent overflow in LCM.' },
-          { term: 'constexpr Evaluation', desc: 'Both functions are constexpr, allowing the compiler to fold results directly into constants.' }
-        ],
-        interview: 'Knowing standard <numeric> algorithms like std::gcd, std::lcm, and std::midpoint prevents reinventing bug-prone math helpers.'
+        output: `GCD = 12, LCM = 180`,
+        interview: 'Standard std::lcm divides before multiplying to prevent intermediate overflow that naive (a * b) / gcd(a, b) triggers.'
       },
       {
-        id: 'control-fibonacci',
+        id: 'control-fib',
         category: 'control',
-        title: 'Nth Fibonacci Number',
+        title: 'Immediate Fibonacci',
         standards: ['C++20'],
-        features: ['consteval', 'std::exchange', 'constexpr', 'O(1) Space'],
-        summary: 'Compute Fibonacci numbers iteratively in O(1) space using std::exchange and force compile-time evaluation with consteval.',
+        featureIds: ['constexpr-consteval', 'std-exchange', 'nodiscard-noexcept'],
+        summary: 'Force compile-time O(n) Fibonacci computation using consteval and std::exchange.',
         modernCode: `#include <cstdint>
 #include <iostream>
 #include <utility>
 
-[[nodiscard]] consteval std::uint64_t fib_compile_time(int n) noexcept {
+[[nodiscard]] consteval std::uint64_t fib_ct(int n) noexcept {
     std::uint64_t a = 0, b = 1;
     for (int i = 0; i < n; ++i) {
         a = std::exchange(b, a + b);
@@ -550,11 +1164,9 @@ LCM(36, 60) = 180`,
 }
 
 int main() {
-    constexpr auto f10 = fib_compile_time(10);
-    constexpr auto f50 = fib_compile_time(50);
-
-    std::cout << "Fib(10) = " << f10 << '\\n';
-    std::cout << "Fib(50) = " << f50 << '\\n';
+    constexpr auto f10 = fib_ct(10);
+    constexpr auto f50 = fib_ct(50);
+    std::cout << "F(10)=" << f10 << ", F(50)=" << f50 << '\\n';
     return 0;
 }`,
         legacyCode: `#include <iostream>
@@ -562,93 +1174,34 @@ using namespace std;
 
 long long fib(int n) {
     if (n <= 1) return n;
-    return fib(n - 1) + fib(n - 2); // Exponential O(2^n)!
-}
-
-int main() {
-    cout << "Fib(10) = " << fib(10) << endl;
-    return 0;
+    return fib(n - 1) + fib(n - 2); // Exponential O(2^n)
 }`,
-        output: `Fib(10) = 55
-Fib(50) = 12586269025`,
-        breakdown: [
-          { term: 'std::exchange (C++14)', desc: 'Replaces b with a + b and returns the old value of b in one expressive, bug-free statement.' },
-          { term: 'consteval (C++20)', desc: 'Guarantees the function is evaluated strictly at compile time (immediate function), failing compilation if called with runtime-only values.' }
-        ],
-        interview: 'Explain the difference between constexpr (can run at compile time or runtime) and consteval (must run at compile time).'
+        output: `F(10)=55, F(50)=12586269025`,
+        interview: 'Clearly distinguish constexpr (may run at compile time or runtime) from consteval (strictly compile-time immediate function).'
       },
 
-      // -------------------- 3. PATTERNS --------------------
+      // -------------------- 3. FORMATTED OUTPUT (3) --------------------
       {
         id: 'pattern-pyramid',
         category: 'patterns',
-        title: 'Full Pyramid Pattern',
+        title: 'Centered Pyramid',
         standards: ['C++20'],
-        features: ['std::format', 'std::views::iota', 'std::string fill constructor'],
-        summary: 'Render a centered pyramid using std::format dynamic width alignment instead of nested space-printing loops.',
+        featureIds: ['std-format', 'ranges-views'],
+        summary: 'Render dynamically centered rows with std::format alignment specifiers instead of nested space loops.',
         modernCode: `#include <format>
 #include <iostream>
 #include <ranges>
 #include <string>
 
-void print_full_pyramid(int rows) {
+void print_pyramid(int rows) {
     const int width = 2 * rows - 1;
     for (int i : std::views::iota(1, rows + 1)) {
-        const std::string stars(2 * i - 1, '*');
-        std::cout << std::format("{:^{}}\\n", stars, width);
+        std::cout << std::format("{:^{}}\\n", std::string(2 * i - 1, '*'), width);
     }
 }
 
 int main() {
-    print_full_pyramid(5);
-    return 0;
-}`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int main() {
-    int rows = 5;
-    for (int i = 1; i <= rows; ++i) {
-        for (int s = 1; s <= rows - i; ++s) cout << " ";
-        for (int k = 1; k <= 2 * i - 1; ++k) cout << "*";
-        cout << "\\n";
-    }
-    return 0;
-}`,
-        output: `    *    
-   ***   
-  *****  
- ******* 
-*********`,
-        breakdown: [
-          { term: 'std::format Center Alignment', desc: '"{:^{}}" dynamically centers the string within the specified width without manual space loops.' },
-          { term: 'std::string(count, char)', desc: 'Constructs a repeated-character string directly in one allocation.' }
-        ],
-        interview: 'Clean, declarative formatting eliminates off-by-one loop bugs that frequently happen in nested whitespace loops.'
-      },
-      {
-        id: 'pattern-half-pyramid',
-        category: 'patterns',
-        title: 'Right Half & Inverted Pyramid',
-        standards: ['C++20', 'C++23'],
-        features: ['std::views::iota', 'std::views::reverse', 'std::println'],
-        summary: 'Compose std::views::iota and std::views::reverse to print ascending and inverted pyramids with zero index arithmetic.',
-        modernCode: `#include <print>
-#include <ranges>
-#include <string>
-
-int main() {
-    constexpr int rows = 4;
-
-    std::println("Right Half Pyramid:");
-    for (int i : std::views::iota(1, rows + 1)) {
-        std::println("{}", std::string(i, '*'));
-    }
-
-    std::println("\\nInverted Pyramid:");
-    for (int i : std::views::iota(1, rows + 1) | std::views::reverse) {
-        std::println("{}", std::string(i, '*'));
-    }
+    print_pyramid(4);
     return 0;
 }`,
         legacyCode: `#include <iostream>
@@ -656,242 +1209,298 @@ using namespace std;
 
 int main() {
     int rows = 4;
-    for (int i = 1; i <= rows; i++) {
-        for (int j = 1; j <= i; j++) cout << "*";
-        cout << endl;
-    }
-    for (int i = rows; i >= 1; i--) {
-        for (int j = 1; j <= i; j++) cout << "*";
-        cout << endl;
+    for (int i = 1; i <= rows; ++i) {
+        for (int s = 1; s <= rows - i; ++s) cout << " ";
+        for (int k = 1; k <= 2 * i - 1; ++k) cout << "*";
+        cout << "\\n";
     }
     return 0;
 }`,
-        output: `Right Half Pyramid:
-*
-**
-***
-****
+        output: `   *   
+  ***  
+ ***** 
+*******`,
+        interview: 'Declarative alignment with std::format eliminates off-by-one whitespace loop bugs.'
+      },
+      {
+        id: 'pattern-reverse',
+        category: 'patterns',
+        title: 'Reversed Range',
+        standards: ['C++20', 'C++23'],
+        featureIds: ['ranges-views', 'std-print'],
+        summary: 'Traverse ascending and descending sequences safely using std::views::iota and std::views::reverse.',
+        modernCode: `#include <print>
+#include <ranges>
+#include <string>
 
-Inverted Pyramid:
-****
-***
-**
-*`,
-        breakdown: [
-          { term: 'std::views::reverse (C++20)', desc: 'Reverses any bidirectional range lazily without mutating or copying data.' },
-          { term: 'Pipe Composition (|)', desc: 'Chaining iota | reverse reads left-to-right and avoids unsigned underflow bugs common in reverse for-loops (e.g., size_t i >= 0).' }
-        ],
-        interview: 'Using std::views::reverse avoids one of the most notorious C++ bugs: infinite loops when decrementing an unsigned loop counter past 0.'
+int main() {
+    for (int i : std::views::iota(1, 5) | std::views::reverse) {
+        std::println("{}", std::string(i, '#'));
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    for (int i = 4; i >= 1; --i) {
+        for (int j = 0; j < i; ++j) cout << "#";
+        cout << "\\n";
+    }
+    return 0;
+}`,
+        output: `####
+###
+##
+#`,
+        interview: 'std::views::reverse avoids classic unsigned underflow bugs (e.g., for (size_t i = n; i >= 0; --i)).'
+      },
+      {
+        id: 'pattern-grid',
+        category: 'patterns',
+        title: 'Tabular Grid',
+        standards: ['C++20'],
+        featureIds: ['std-format', 'ranges-views'],
+        summary: 'Print cleanly aligned multi-column tables using dynamic width specifiers in std::format.',
+        modernCode: `#include <format>
+#include <iostream>
+#include <ranges>
+
+int main() {
+    std::cout << std::format("{:<6} {:>6} {:>8}\\n", "N", "N^2", "N^3");
+    for (int n : std::views::iota(1, 5)) {
+        std::cout << std::format("{:<6} {:>6} {:>8}\\n", n, n * n, n * n * n);
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    cout << left << setw(6) << "N" << right << setw(6) << "N^2" << "\\n";
+    for (int n = 1; n <= 4; ++n)
+        cout << left << setw(6) << n << right << setw(6) << n * n << "\\n";
+    return 0;
+}`,
+        output: `N         N^2      N^3
+1           1        1
+2           4        8
+3           9       27
+4          16       64`,
+        interview: 'Format specifiers like {:<6} and {:>8} keep column layout localized to one string instead of scattering setw/left/right manipulators.'
       },
 
-      // -------------------- 4. FUNCTIONS & TEMPLATES --------------------
+      // -------------------- 4. FUNCTIONS & TEMPLATES (3) --------------------
       {
-        id: 'func-fold-concepts',
+        id: 'func-fold',
         category: 'functions',
-        title: 'Variadic Sum with Fold Expressions & Concepts',
+        title: 'Constrained Fold',
         standards: ['C++17', 'C++20'],
-        features: ['Fold Expressions', 'Concepts', 'requires', 'constexpr'],
-        summary: 'Sum an arbitrary number of numeric arguments at compile time, constrained safely with C++20 concepts.',
+        featureIds: ['fold-expressions', 'concepts', 'constexpr-consteval', 'nodiscard-noexcept'],
+        summary: 'Sum variadic numeric arguments in one compile-time fold expression constrained by a C++20 concept.',
         modernCode: `#include <concepts>
 #include <iostream>
-#include <type_traits>
 
 template <typename T>
 concept Arithmetic = std::integral<T> || std::floating_point<T>;
 
 template <Arithmetic... Args>
 [[nodiscard]] constexpr auto sum_all(Args... args) noexcept {
-    return (args + ... + 0); // Binary right fold (handles 0 args safely)
+    return (args + ... + 0);
 }
 
 int main() {
     constexpr auto total = sum_all(10, 20, 30, 4.5);
-    constexpr auto empty = sum_all();
-
     std::cout << "Total: " << total << '\\n';
-    std::cout << "Empty: " << empty << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-// Pre-C++17 required recursive template overloads
-double sum_all() { return 0; }
-
+        legacyCode: `double sum_all() { return 0; }
 template <typename T, typename... Args>
 double sum_all(T first, Args... rest) {
     return first + sum_all(rest...);
-}
-
-int main() {
-    cout << "Total: " << sum_all(10, 20, 30, 4.5) << endl;
-    return 0;
 }`,
-        output: `Total: 64.5
-Empty: 0`,
-        breakdown: [
-          { term: 'Fold Expressions (C++17)', desc: '(args + ... + 0) expands the parameter pack in a single expression without recursive template instantiations.' },
-          { term: 'C++20 Concepts', desc: 'Arithmetic constrains the template so passing a std::string produces a crisp, readable compiler error instead of pages of SFINAE noise.' }
-        ],
-        interview: 'Concepts replace SFINAE (std::enable_if) with readable, composable constraints that dramatically improve template error messages and compile times.'
+        output: `Total: 64.5`,
+        interview: 'Fold expressions eliminate recursive template instantiations, while Concepts replace SFINAE with crisp compile-time errors.'
       },
       {
-        id: 'func-reverse-string',
+        id: 'func-reverse',
         category: 'functions',
-        title: 'Reverse String with string_view & Ranges',
+        title: 'Zero-Copy Reverse',
         standards: ['C++17', 'C++20'],
-        features: ['std::string_view', 'std::ranges::reverse', '[[nodiscard]]'],
-        summary: 'Accept read-only string input without unnecessary copies using std::string_view and reverse cleanly with std::ranges::reverse.',
+        featureIds: ['string-view', 'ranges-algos', 'nodiscard-noexcept'],
+        summary: 'Accept read-only input via std::string_view and produce a reversed copy using std::ranges::reverse.',
         modernCode: `#include <algorithm>
 #include <iostream>
 #include <string>
 #include <string_view>
 
 [[nodiscard]] std::string reversed_copy(std::string_view sv) {
-    std::string result{sv};
-    std::ranges::reverse(result);
-    return result;
+    std::string out{sv};
+    std::ranges::reverse(out);
+    return out;
 }
 
 int main() {
     std::cout << reversed_copy("Modern C++20") << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <string>
-using namespace std;
-
-void reverseRec(string& s, int l, int r) {
+        legacyCode: `void reverseRec(std::string& s, int l, int r) {
     if (l >= r) return;
-    swap(s[l], s[r]);
+    std::swap(s[l], s[r]);
     reverseRec(s, l + 1, r - 1);
+}`,
+        output: `02++C nredoM`,
+        interview: 'Prefer std::string_view for non-owning input parameters and avoid recursion for linear string algorithms to prevent stack overflow.'
+      },
+      {
+        id: 'func-if-constexpr',
+        category: 'functions',
+        title: 'Compile-Time Dispatch',
+        standards: ['C++17', 'C++20'],
+        featureIds: ['if-constexpr', 'concepts', 'nodiscard-noexcept'],
+        summary: 'Branch on type traits at compile time inside a single template function without SFINAE overloads.',
+        modernCode: `#include <cmath>
+#include <concepts>
+#include <iostream>
+#include <type_traits>
+
+template <typename T>
+requires (std::integral<T> || std::floating_point<T>)
+[[nodiscard]] bool is_close_zero(T val) noexcept {
+    if constexpr (std::is_integral_v<T>) {
+        return val == 0;
+    } else {
+        return std::abs(val) < static_cast<T>(1e-9);
+    }
 }
 
 int main() {
-    string s = "Modern C++20";
-    reverseRec(s, 0, s.size() - 1);
-    cout << s << endl;
+    std::cout << std::boolalpha
+              << is_close_zero(0) << ", "
+              << is_close_zero(1e-12) << '\\n';
     return 0;
 }`,
-        output: `02++C nredoM`,
-        breakdown: [
-          { term: 'std::string_view (C++17)', desc: 'Accepts const char*, std::string, or substrings with zero heap allocation on the caller side.' },
-          { term: 'std::ranges::reverse (C++20)', desc: 'Operates directly on the container without needing verbose .begin(), .end() iterator pairs.' }
-        ],
-        interview: 'Prefer std::string_view for non-owning, read-only string parameters, and avoid recursion for linear string operations to prevent stack overflow on large inputs.'
+        legacyCode: `// Required two separate SFINAE overloads with std::enable_if
+template <typename T>
+typename std::enable_if<std::is_integral<T>::value, bool>::type
+is_close_zero(T val) { return val == 0; }`,
+        output: `true, true`,
+        interview: 'if constexpr discards the untaken branch at compile time, keeping generic logic linear and readable.'
       },
 
-      // -------------------- 5. ARRAYS & SPANS --------------------
+      // -------------------- 5. ARRAYS & VIEWS (3) --------------------
       {
-        id: 'array-minmax-avg',
+        id: 'array-minmax',
         category: 'arrays',
-        title: 'Array Max, Min & Average',
+        title: 'Span Min-Max',
         standards: ['C++20'],
-        features: ['std::array', 'std::span', 'std::ranges::minmax_element', 'std::accumulate'],
-        summary: 'Process any contiguous array or vector uniformly using std::span and compute min, max, and average in a single pass.',
+        featureIds: ['std-span', 'ranges-algos', 'structured-bindings'],
+        summary: 'Compute min, max, and average over any contiguous container using std::span and std::ranges::minmax_element.',
         modernCode: `#include <algorithm>
 #include <array>
 #include <iostream>
 #include <numeric>
 #include <span>
 
-void analyze(std::span<const int> data) {
+void summarize(std::span<const int> data) {
     if (data.empty()) return;
-
     const auto [min_it, max_it] = std::ranges::minmax_element(data);
     const double avg = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
-
-    std::cout << "Min: " << *min_it
-              << ", Max: " << *max_it
-              << ", Avg: " << avg << '\\n';
+    std::cout << "Min=" << *min_it << " Max=" << *max_it << " Avg=" << avg << '\\n';
 }
 
 int main() {
     constexpr std::array nums{12, 45, 7, 89, 23};
-    analyze(nums);
+    summarize(nums);
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-void analyze(const int arr[], int n) {
+        legacyCode: `void summarize(const int arr[], int n) {
     int mn = arr[0], mx = arr[0], sum = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
         if (arr[i] < mn) mn = arr[i];
         if (arr[i] > mx) mx = arr[i];
         sum += arr[i];
     }
-    cout << "Min: " << mn << ", Max: " << mx << ", Avg: " << (double)sum / n << endl;
-}
-
-int main() {
-    int nums[] = {12, 45, 7, 89, 23};
-    analyze(nums, 5);
-    return 0;
 }`,
-        output: `Min: 7, Max: 89, Avg: 35.2`,
-        breakdown: [
-          { term: 'std::span (C++20)', desc: 'A non-owning view over contiguous memory (pointer + size). Works seamlessly with C-arrays, std::array, and std::vector without pointer decay.' },
-          { term: 'std::ranges::minmax_element', desc: 'Finds both min and max in at most 1.5N comparisons and returns a structured-binding-friendly pair.' }
-        ],
-        interview: 'std::span eliminates the classic C bug of passing mismatched (pointer, size) pairs to functions.'
+        output: `Min=7 Max=89 Avg=35.2`,
+        interview: 'std::span eliminates C-style (pointer, length) parameter pairs and works with C arrays, std::array, and std::vector alike.'
       },
       {
         id: 'array-equal',
         category: 'arrays',
-        title: 'Array Equality Check',
+        title: 'Range Equality',
         standards: ['C++20'],
-        features: ['std::ranges::equal', 'std::span', 'std::array'],
-        summary: 'Compare two contiguous sequences of any container type safely with std::ranges::equal and std::span.',
+        featureIds: ['std-span', 'ranges-algos', 'nodiscard-noexcept'],
+        summary: 'Compare heterogeneous contiguous containers safely in one call with std::ranges::equal.',
         modernCode: `#include <algorithm>
 #include <array>
 #include <iostream>
 #include <span>
 #include <vector>
 
-[[nodiscard]] bool are_equal(std::span<const int> a, std::span<const int> b) noexcept {
+[[nodiscard]] bool same_elements(std::span<const int> a, std::span<const int> b) noexcept {
     return std::ranges::equal(a, b);
 }
 
 int main() {
     constexpr std::array a{1, 2, 3, 4};
     const std::vector b{1, 2, 3, 4};
-
-    std::cout << std::boolalpha << "Equal? " << are_equal(a, b) << '\\n';
+    std::cout << std::boolalpha << same_elements(a, b) << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-bool areEqual(int a[], int n, int b[], int m) {
+        legacyCode: `bool areEqual(const int a[], int n, const int b[], int m) {
     if (n != m) return false;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i)
         if (a[i] != b[i]) return false;
-    }
     return true;
+}`,
+        output: `true`,
+        interview: 'std::ranges::equal checks sizes first for sized ranges and can optimize down to memcmp for trivially copyable types.'
+      },
+      {
+        id: 'array-prefix',
+        category: 'arrays',
+        title: 'Prefix Sum',
+        standards: ['C++17', 'C++20'],
+        featureIds: ['std-span', 'numeric-algos'],
+        summary: 'Compute running cumulative totals cleanly with std::inclusive_scan.',
+        modernCode: `#include <iostream>
+#include <numeric>
+#include <span>
+#include <vector>
+
+std::vector<int> prefix_sums(std::span<const int> in) {
+    std::vector<int> out(in.size());
+    std::inclusive_scan(in.begin(), in.end(), out.begin());
+    return out;
 }
 
 int main() {
-    int a[] = {1, 2, 3, 4}, b[] = {1, 2, 3, 4};
-    cout << (areEqual(a, 4, b, 4) ? "true" : "false") << endl;
+    for (int v : prefix_sums(std::vector{3, 1, 4, 1, 5})) {
+        std::cout << v << ' ';
+    }
+    std::cout << '\\n';
     return 0;
 }`,
-        output: `Equal? true`,
-        breakdown: [
-          { term: 'std::ranges::equal (C++20)', desc: 'Automatically checks sizes first for sized ranges and can optimize down to memcmp for trivially copyable types.' },
-          { term: 'Container-Agnostic API', desc: 'Because are_equal takes std::span, it compares a std::array directly against a std::vector with zero overhead.' }
-        ],
-        interview: 'Calling std::ranges::equal is both safer (checks both bounds) and often faster than hand-written loops due to compiler/library vectorization.'
+        legacyCode: `vector<int> out(in.size());
+int acc = 0;
+for (size_t i = 0; i < in.size(); ++i) {
+    acc += in[i];
+    out[i] = acc;
+}`,
+        output: `3 4 8 9 14`,
+        interview: 'std::inclusive_scan communicates intent immediately and can be parallelized by adding std::execution::par.'
       },
 
-      // -------------------- 6. MATRIX --------------------
+      // -------------------- 6. MATRICES (3) --------------------
       {
         id: 'matrix-transpose',
         category: 'matrix',
-        title: 'Matrix Transpose',
+        title: 'Constexpr Transpose',
         standards: ['C++20'],
-        features: ['std::array', 'std::views::iota', 'constexpr'],
-        summary: 'Transpose a fixed-size 2D matrix cleanly at compile time using nested std::array and std::views::iota.',
+        featureIds: ['constexpr-consteval', 'ranges-views', 'nodiscard-noexcept'],
+        summary: 'Transpose a fixed-size 2D matrix at compile time with dimension-checked type aliases.',
         modernCode: `#include <array>
 #include <iostream>
 #include <ranges>
@@ -901,118 +1510,115 @@ using Matrix = std::array<std::array<int, C>, R>;
 
 template <std::size_t R, std::size_t C>
 [[nodiscard]] constexpr Matrix<C, R> transpose(const Matrix<R, C>& m) noexcept {
-    Matrix<C, R> result{};
-    for (auto r : std::views::iota(0uz, R)) {
-        for (auto c : std::views::iota(0uz, C)) {
-            result[c][r] = m[r][c];
-        }
-    }
-    return result;
+    Matrix<C, R> res{};
+    for (std::size_t r : std::views::iota(std::size_t{0}, R))
+        for (std::size_t c : std::views::iota(std::size_t{0}, C))
+            res[c][r] = m[r][c];
+    return res;
 }
 
 int main() {
-    constexpr Matrix<2, 3> mat{{ {1, 2, 3}, {4, 5, 6} }};
-    constexpr auto t = transpose(mat);
-
+    constexpr Matrix<2, 3> m{{{1, 2, 3}, {4, 5, 6}}};
+    constexpr auto t = transpose(m);
     for (const auto& row : t) {
-        for (int val : row) std::cout << val << ' ';
+        for (int v : row) std::cout << v << ' ';
         std::cout << '\\n';
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int main() {
-    int mat[2][3] = {{1, 2, 3}, {4, 5, 6}};
-    int t[3][2];
-    for (int i = 0; i < 2; i++)
-        for (int j = 0; j < 3; j++)
-            t[j][i] = mat[i][j];
-
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 2; j++) cout << t[i][j] << " ";
-        cout << "\\n";
-    }
-    return 0;
-}`,
+        legacyCode: `int m[2][3] = {{1,2,3},{4,5,6}}, t[3][2];
+for (int i = 0; i < 2; ++i)
+    for (int j = 0; j < 3; ++j)
+        t[j][i] = m[i][j];`,
         output: `1 4 
 2 5 
 3 6`,
-        breakdown: [
-          { term: 'Type Alias Template', desc: 'Matrix<R, C> encapsulates dimensions in the type system so mismatched dimensions are caught at compile time.' },
-          { term: 'uz Literal Suffix (C++23)', desc: '0uz creates a std::size_t literal directly, avoiding signed/unsigned comparison warnings.' }
-        ],
-        interview: 'In performance-critical code, mention that flat 1D std::vector + C++23 std::mdspan provides better cache locality than vector<vector<T>>.'
+        interview: 'Encoding dimensions in the type (Matrix<R, C>) catches size mismatches at compile time.'
       },
       {
         id: 'matrix-rotate',
         category: 'matrix',
-        title: 'Rotate Matrix 90 Degrees In-Place',
+        title: 'In-Place Rotate',
         standards: ['C++20'],
-        features: ['std::ranges::reverse', 'std::swap', 'In-Place Algorithm'],
-        summary: 'Rotate an N×N matrix 90° clockwise in-place by transposing and reversing each row with std::ranges::reverse.',
+        featureIds: ['ranges-algos', 'std-swap'],
+        summary: 'Rotate an N×N matrix 90° clockwise in O(1) extra space via transpose + row reverse.',
         modernCode: `#include <algorithm>
 #include <iostream>
 #include <utility>
 #include <vector>
 
 void rotate_90_cw(std::vector<std::vector<int>>& m) {
-    const std::size_t n = m.size();
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = i + 1; j < n; ++j) {
+    for (std::size_t i = 0; i < m.size(); ++i)
+        for (std::size_t j = i + 1; j < m.size(); ++j)
             std::swap(m[i][j], m[j][i]);
-        }
-    }
-    for (auto& row : m) {
-        std::ranges::reverse(row);
-    }
+
+    for (auto& row : m) std::ranges::reverse(row);
 }
 
 int main() {
     std::vector<std::vector<int>> mat{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
     rotate_90_cw(mat);
-
     for (const auto& row : mat) {
         for (int v : row) std::cout << v << ' ';
         std::cout << '\\n';
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int main() {
-    int n = 3;
-    int m[3][3] = {{1,2,3},{4,5,6},{7,8,9}};
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++) {
-            int tmp = m[i][j]; m[i][j] = m[j][i]; m[j][i] = tmp;
-        }
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n / 2; j++) {
-            int tmp = m[i][j]; m[i][j] = m[i][n-1-j]; m[i][n-1-j] = tmp;
-        }
-    return 0;
-}`,
+        legacyCode: `// Manual 4-way index rotation is notoriously error-prone
+for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n / 2; ++j) {
+        int tmp = m[i][j]; m[i][j] = m[i][n-1-j]; m[i][n-1-j] = tmp;
+    }`,
         output: `7 4 1 
 8 5 2 
 9 6 3`,
-        breakdown: [
-          { term: 'std::ranges::reverse', desc: 'Replaces the error-prone manual inner swap loop (j < n / 2) with a clear, intent-revealing algorithm.' },
-          { term: 'O(1) Extra Space', desc: 'Performs the rotation completely in-place without allocating a second matrix.' }
-        ],
-        interview: 'Decomposing 90° rotation into Transpose + Row Reverse is a classic interview pattern that is much less bug-prone than 4-way index rotation.'
+        interview: 'Decomposing 90° rotation into Transpose + std::ranges::reverse is clean, O(1) space, and avoids index arithmetic bugs.'
+      },
+      {
+        id: 'matrix-flat',
+        category: 'matrix',
+        title: 'Flat 2D View',
+        standards: ['C++20'],
+        featureIds: ['std-span', 'constexpr-consteval'],
+        summary: 'Store a 2D grid in a single cache-friendly contiguous buffer and expose row slices via std::span.',
+        modernCode: `#include <iostream>
+#include <span>
+#include <vector>
+
+class FlatGrid {
+public:
+    FlatGrid(std::size_t r, std::size_t c, std::vector<int> data)
+        : rows_(r), cols_(c), data_(std::move(data)) {}
+
+    [[nodiscard]] std::span<const int> row(std::size_t r) const noexcept {
+        return std::span{data_}.subspan(r * cols_, cols_);
+    }
+
+private:
+    std::size_t rows_, cols_;
+    std::vector<int> data_;
+};
+
+int main() {
+    FlatGrid grid{2, 3, {10, 20, 30, 40, 50, 60}};
+    for (int v : grid.row(1)) std::cout << v << ' ';
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `// vector<vector<int>> causes N+1 heap allocations and poor cache locality
+vector<vector<int>> grid(2, vector<int>(3));`,
+        output: `40 50 60`,
+        interview: 'A flat 1D std::vector (or C++23 std::mdspan) gives a single contiguous allocation and far better CPU cache locality than vector<vector<T>>.'
       },
 
-      // -------------------- 7. POINTERS & MEMORY --------------------
+      // -------------------- 7. MEMORY & OWNERSHIP (3) --------------------
       {
         id: 'ptr-smart',
         category: 'pointers',
-        title: 'Smart Pointers & RAII Ownership',
+        title: 'RAII Ownership',
         standards: ['C++17', 'C++20'],
-        features: ['std::unique_ptr', 'std::make_unique', 'std::shared_ptr', 'RAII'],
-        summary: 'Replace raw new/delete with std::unique_ptr for exclusive ownership and std::shared_ptr for shared ownership.',
+        featureIds: ['smart-pointers', 'move-semantics'],
+        summary: 'Express exclusive and shared heap ownership explicitly with std::unique_ptr and std::shared_ptr.',
         modernCode: `#include <iostream>
 #include <memory>
 #include <string>
@@ -1022,55 +1628,33 @@ struct Resource {
     explicit Resource(std::string n) : name(std::move(n)) {
         std::cout << "Acquired: " << name << '\\n';
     }
-    ~Resource() {
-        std::cout << "Released: " << name << '\\n';
-    }
+    ~Resource() { std::cout << "Released: " << name << '\\n'; }
 };
 
 int main() {
-    // Exclusive ownership (zero overhead over raw pointer)
-    auto db = std::make_unique<Resource>("DatabaseConn");
-
-    // Shared ownership (reference counted)
-    auto cache1 = std::make_shared<Resource>("SharedCache");
+    auto db = std::make_unique<Resource>("DBConn");
+    auto cache1 = std::make_shared<Resource>("Cache");
     auto cache2 = cache1;
-    std::cout << "Cache ref count: " << cache1.use_count() << '\\n';
-    return 0; // Automatic, exception-safe cleanup!
-}`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-struct Resource {
-    string name;
-    Resource(string n) : name(n) { cout << "Acquired: " << name << endl; }
-    ~Resource() { cout << "Released: " << name << endl; }
-};
-
-int main() {
-    Resource* db = new Resource("DatabaseConn");
-    // If an exception is thrown here, db leaks!
-    delete db;
+    std::cout << "Cache refs: " << cache1.use_count() << '\\n';
     return 0;
 }`,
-        output: `Acquired: DatabaseConn
-Acquired: SharedCache
-Cache ref count: 2
-Released: SharedCache
-Released: DatabaseConn`,
-        breakdown: [
-          { term: 'std::make_unique (C++14)', desc: 'Guarantees exception safety and eliminates naked new/delete from application code.' },
-          { term: 'std::make_shared', desc: 'Allocates the object and its control block in a single heap allocation for better cache locality.' },
-          { term: 'RAII (Resource Acquisition Is Initialization)', desc: 'Destructors run deterministically in reverse order of construction when leaving scope.' }
-        ],
-        interview: 'Rule of thumb in modern C++: default to stack allocation; if heap is needed, use std::unique_ptr; only reach for std::shared_ptr when ownership is genuinely shared.'
+        legacyCode: `Resource* db = new Resource("DBConn");
+// Any early return or exception leaks db!
+delete db;`,
+        output: `Acquired: DBConn
+Acquired: Cache
+Cache refs: 2
+Released: Cache
+Released: DBConn`,
+        interview: 'Default to stack allocation; if heap is needed, use std::unique_ptr; only reach for std::shared_ptr when ownership is genuinely shared.'
       },
       {
         id: 'ptr-pimpl',
         category: 'pointers',
-        title: 'Opaque Pointer / PIMPL Idiom',
+        title: 'PIMPL Firewall',
         standards: ['C++17', 'C++20'],
-        features: ['std::unique_ptr', 'PIMPL', 'ABI Stability', 'Move Semantics'],
-        summary: 'Hide private implementation details behind a std::unique_ptr<Impl> to reduce compile-time dependencies and preserve ABI stability.',
+        featureIds: ['pimpl', 'smart-pointers', 'move-semantics'],
+        summary: 'Decouple public headers from private implementation details using std::unique_ptr<Impl>.',
         modernCode: `#include <iostream>
 #include <memory>
 #include <string>
@@ -1078,105 +1662,73 @@ Released: DatabaseConn`,
 class Widget {
 public:
     explicit Widget(std::string title);
-    ~Widget(); // Defined where Impl is complete
+    ~Widget();
     Widget(Widget&&) noexcept;
     Widget& operator=(Widget&&) noexcept;
-
     void render() const;
-
 private:
     struct Impl;
     std::unique_ptr<Impl> pimpl_;
 };
 
-// --- Typically in widget.cpp ---
-struct Widget::Impl {
-    std::string title;
-};
-
-Widget::Widget(std::string title) : pimpl_(std::make_unique<Impl>(std::move(title))) {}
+struct Widget::Impl { std::string title; };
+Widget::Widget(std::string t) : pimpl_(std::make_unique<Impl>(std::move(t))) {}
 Widget::~Widget() = default;
 Widget::Widget(Widget&&) noexcept = default;
 Widget& Widget::operator=(Widget&&) noexcept = default;
-void Widget::render() const { std::cout << "Rendering: " << pimpl_->title << '\\n'; }
+void Widget::render() const { std::cout << "Render: " << pimpl_->title << '\\n'; }
 
 int main() {
-    Widget w{"Dashboard"};
+    Widget w{"Telemetry"};
     w.render();
     return 0;
 }`,
-        legacyCode: `// Legacy C-style opaque pointer required manual malloc/free
-struct WidgetImpl;
-struct Widget {
-    WidgetImpl* pimpl;
-};
-// Caller had to remember destroy_widget(w) or leak memory.`,
-        output: `Rendering: Dashboard`,
-        breakdown: [
-          { term: 'Out-of-Line Destructor', desc: 'std::unique_ptr<Impl> requires Impl to be a complete type when deleted, so ~Widget() = default must be defined in the .cpp file.' },
-          { term: 'Compilation Firewall', desc: 'Changing private fields inside Widget::Impl does not force recompilation of callers including widget.h.' }
-        ],
-        interview: 'A classic senior C++ interview question: "Why does std::unique_ptr<Impl> fail to compile if you don’t declare ~Widget() in the header and default it in the .cpp?"'
+        legacyCode: `struct WidgetImpl;
+struct Widget { WidgetImpl* pimpl; };
+// Manual create_widget() / destroy_widget() prone to leaks.`,
+        output: `Render: Telemetry`,
+        interview: 'Always define ~Widget() = default in the .cpp file where Impl is complete, otherwise std::unique_ptr cannot delete the incomplete type.'
       },
       {
-        id: 'ptr-callbacks',
+        id: 'ptr-callback',
         category: 'pointers',
-        title: 'Callbacks with std::invocable & Lambdas',
+        title: 'Invocable Callback',
         standards: ['C++20'],
-        features: ['std::invocable', 'Lambdas', 'Templates', 'Zero Overhead'],
-        summary: 'Replace raw C function pointers with zero-overhead templated callbacks constrained by C++20 std::invocable.',
+        featureIds: ['invocable-lambdas', 'concepts'],
+        summary: 'Accept stateful callbacks with zero heap allocation using templated std::invocable constraints.',
         modernCode: `#include <concepts>
 #include <iostream>
 #include <vector>
 
 template <std::invocable<int> Callback>
-void process_items(const std::vector<int>& items, Callback&& on_item) {
-    for (int x : items) {
-        on_item(x);
-    }
+void for_each_item(const std::vector<int>& items, Callback&& cb) {
+    for (int x : items) cb(x);
 }
 
 int main() {
-    int multiplier = 3;
-    std::vector<int> nums{2, 4, 6};
-
-    process_items(nums, [multiplier](int x) {
-        std::cout << x * multiplier << ' ';
+    int factor = 3;
+    for_each_item({2, 4, 6}, [factor](int x) {
+        std::cout << x * factor << ' ';
     });
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-// Raw function pointer cannot capture local state (like multiplier)
+        legacyCode: `// Raw function pointers cannot capture local state
 void process(const int* arr, int n, void (*cb)(int)) {
     for (int i = 0; i < n; ++i) cb(arr[i]);
-}
-
-void print_triple(int x) { cout << x * 3 << " "; }
-
-int main() {
-    int nums[] = {2, 4, 6};
-    process(nums, 3, print_triple);
-    return 0;
 }`,
         output: `6 12 18`,
-        breakdown: [
-          { term: 'std::invocable<int> (C++20)', desc: 'Constrains the template parameter to any callable (lambda, functor, function pointer) accepting an int.' },
-          { term: 'Inlining & Zero Overhead', desc: 'Unlike std::function (which may heap-allocate for large captures), a templated callable can be fully inlined by the compiler.' }
-        ],
-        interview: 'Know when to use a templated std::invocable (hot paths, zero overhead) vs std::function (storing heterogeneous callbacks in a container).'
+        interview: 'Use templated std::invocable on hot paths for full inlining; use std::function only when storing heterogeneous callbacks in a container.'
       },
 
-      // -------------------- 8. STRINGS --------------------
+      // -------------------- 8. STRINGS & PARSING (3) --------------------
       {
         id: 'str-palindrome',
         category: 'strings',
-        title: 'Zero-Allocation Palindrome Check',
+        title: 'Zero-Alloc Palindrome',
         standards: ['C++20'],
-        features: ['std::string_view', 'std::views::reverse', 'std::ranges::equal'],
-        summary: 'Check if a string is a palindrome with zero heap allocations by comparing a std::string_view with its reversed view.',
+        featureIds: ['string-view', 'ranges-views', 'ranges-algos', 'constexpr-consteval'],
+        summary: 'Verify palindromes at compile time with zero allocations by comparing a view against its reverse.',
         modernCode: `#include <algorithm>
 #include <iostream>
 #include <ranges>
@@ -1189,40 +1741,25 @@ int main() {
 int main() {
     static_assert(is_palindrome("racecar"));
     std::cout << std::boolalpha
-              << "level: " << is_palindrome("level") << '\\n'
-              << "modern: " << is_palindrome("modern") << '\\n';
+              << is_palindrome("level") << ", "
+              << is_palindrome("modern") << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <string>
-#include <algorithm>
-using namespace std;
-
-bool isPalindrome(string s) {
-    string rev = s; // Unnecessary heap allocation + copy!
-    reverse(rev.begin(), rev.end());
+        legacyCode: `bool isPalindrome(std::string s) {
+    std::string rev = s; // Extra heap allocation + copy
+    std::reverse(rev.begin(), rev.end());
     return s == rev;
-}
-
-int main() {
-    cout << isPalindrome("level") << endl;
-    return 0;
 }`,
-        output: `level: true
-modern: false`,
-        breakdown: [
-          { term: 'Zero Allocations', desc: 'std::string_view and std::views::reverse are both lightweight non-owning views—no string copy is ever created.' },
-          { term: 'static_assert Verification', desc: 'Because the entire pipeline is constexpr, we can unit-test it directly at compile time.' }
-        ],
-        interview: 'Demonstrating zero-allocation string processing with std::string_view + ranges is a strong signal of modern C++ fluency.'
+        output: `true, false`,
+        interview: 'Combining std::string_view with std::views::reverse achieves O(1) space and zero heap allocations.'
       },
       {
-        id: 'str-split-case',
+        id: 'str-split',
         category: 'strings',
-        title: 'Split String & Uppercase Conversion',
+        title: 'Lazy Split',
         standards: ['C++20'],
-        features: ['std::views::split', 'std::string_view', 'std::ranges::transform'],
-        summary: 'Tokenize a CSV string lazily using std::views::split without allocating a vector of substrings.',
+        featureIds: ['ranges-views', 'string-view', 'ranges-algos'],
+        summary: 'Tokenize delimited strings lazily with std::views::split and safe unsigned-char case conversion.',
         modernCode: `#include <algorithm>
 #include <cctype>
 #include <iostream>
@@ -1232,7 +1769,6 @@ modern: false`,
 
 int main() {
     constexpr std::string_view csv = "cpp17,cpp20,cpp23";
-
     for (auto&& part : csv | std::views::split(',')) {
         std::string token(part.begin(), part.end());
         std::ranges::transform(token, token.begin(), [](unsigned char c) {
@@ -1243,208 +1779,172 @@ int main() {
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <sstream>
-#include <string>
-using namespace std;
-
-int main() {
-    string csv = "cpp17,cpp20,cpp23";
-    stringstream ss(csv);
-    string token;
-    while (getline(ss, token, ',')) {
-        for (size_t i = 0; i < token.size(); ++i)
-            token[i] = toupper(token[i]); // UB if char is negative!
-        cout << "[" << token << "] ";
-    }
-    return 0;
+        legacyCode: `stringstream ss("cpp17,cpp20,cpp23");
+string tok;
+while (getline(ss, tok, ',')) {
+    for (char& c : tok) c = toupper(c); // UB if char is negative!
 }`,
         output: `[CPP17] [CPP20] [CPP23]`,
-        breakdown: [
-          { term: 'std::views::split (C++20)', desc: 'Splits a string lazily on a delimiter without creating a std::stringstream.' },
-          { term: 'unsigned char Cast for std::toupper', desc: 'Passing a signed char with a negative value to std::toupper is Undefined Behavior in C++; casting to unsigned char prevents it.' }
-        ],
-        interview: 'Catching the unsigned char cast for <cctype> functions (toupper, isalpha) is a famous detail that impresses C++ interviewers.'
+        interview: 'Always cast char to unsigned char before calling <cctype> functions like std::toupper to avoid Undefined Behavior on negative chars.'
+      },
+      {
+        id: 'str-from-chars',
+        category: 'strings',
+        title: 'Fast Number Parse',
+        standards: ['C++17'],
+        featureIds: ['charconv', 'string-view', 'std-optional', 'nodiscard-noexcept'],
+        summary: 'Parse integers directly from std::string_view without exceptions, locales, or heap allocations.',
+        modernCode: `#include <charconv>
+#include <iostream>
+#include <optional>
+#include <string_view>
+
+[[nodiscard]] std::optional<int> parse_int(std::string_view sv) noexcept {
+    int value{};
+    const auto* last = sv.data() + sv.size();
+    const auto [ptr, ec] = std::from_chars(sv.data(), last, value);
+    if (ec == std::errc{} && ptr == last) return value;
+    return std::nullopt;
+}
+
+int main() {
+    std::cout << "Valid:   " << parse_int("4096").value_or(-1) << '\\n';
+    std::cout << "Invalid: " << parse_int("42px").value_or(-1) << '\\n';
+    return 0;
+}`,
+        legacyCode: `// std::stoi allocates a std::string, uses locale, and throws exceptions
+try {
+    int v = std::stoi(std::string(sv));
+} catch (...) {}`,
+        output: `Valid:   4096
+Invalid: -1`,
+        interview: 'Checking ptr == last ensures trailing characters like "42px" are rejected rather than partially parsed.'
       },
 
-      // -------------------- 9. STRUCTS, CLASSES & OOP --------------------
+      // -------------------- 9. TYPES & OOP (3) --------------------
       {
-        id: 'oop-student-sort',
+        id: 'oop-projection',
         category: 'oop',
-        title: 'Student Struct & Projection Sorting',
+        title: 'Projection Sort',
         standards: ['C++20'],
-        features: ['Designated Initializers', 'Spaceship Operator <=>', 'std::ranges::sort Projections'],
-        summary: 'Initialize structs clearly with C++20 designated initializers, generate comparisons with <=>, and sort by member projection.',
+        featureIds: ['designated-init', 'spaceship-op', 'ranges-algos', 'structured-bindings'],
+        summary: 'Construct aggregates with designated initializers and sort structs directly by member projection.',
         modernCode: `#include <algorithm>
 #include <compare>
 #include <iostream>
 #include <string>
 #include <vector>
 
-struct Student {
+struct Record {
     std::string name;
-    double gpa;
-    auto operator<=>(const Student&) const = default;
+    double score;
+    auto operator<=>(const Record&) const = default;
 };
 
 int main() {
-    std::vector<Student> students{
-        {.name = "Aarav", .gpa = 3.7},
-        {.name = "Meera", .gpa = 3.95},
-        {.name = "Kabir", .gpa = 3.8}
+    std::vector<Record> list{
+        {.name = "Aarav", .score = 3.7},
+        {.name = "Meera", .score = 3.95},
+        {.name = "Kabir", .score = 3.8}
     };
 
-    // Sort descending by GPA using a C++20 projection (&Student::gpa)
-    std::ranges::sort(students, std::ranges::greater{}, &Student::gpa);
-
-    for (const auto& [name, gpa] : students) {
-        std::cout << name << ": " << gpa << '\\n';
+    std::ranges::sort(list, std::ranges::greater{}, &Record::score);
+    for (const auto& [name, score] : list) {
+        std::cout << name << ": " << score << '\\n';
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <vector>
-#include <algorithm>
-using namespace std;
-
-struct Student {
-    string name;
-    double gpa;
-};
-
-bool cmp(const Student& a, const Student& b) {
-    return a.gpa > b.gpa;
-}
-
-int main() {
-    vector<Student> s = {{"Aarav", 3.7}, {"Meera", 3.95}, {"Kabir", 3.8}};
-    sort(s.begin(), s.end(), cmp);
-    for (size_t i = 0; i < s.size(); ++i)
-        cout << s[i].name << ": " << s[i].gpa << endl;
-    return 0;
-}`,
+        legacyCode: `bool cmp(const Record& a, const Record& b) { return a.score > b.score; }
+std::sort(list.begin(), list.end(), cmp);`,
         output: `Meera: 3.95
 Kabir: 3.8
 Aarav: 3.7`,
-        breakdown: [
-          { term: 'Designated Initializers (C++20)', desc: '{.name = "Aarav", .gpa = 3.7} makes aggregate initialization self-documenting and safe against field reordering.' },
-          { term: 'Defaulted Spaceship Operator (<=>)', desc: 'Auto-generates all six relational operators (==, !=, <, <=, >, >=) in a single line.' },
-          { term: 'Range Projections', desc: 'Passing &Student::gpa to std::ranges::sort removes the need to write a custom comparator lambda.' }
-        ],
-        interview: 'Projections in C++20 ranges drastically reduce boilerplate when sorting or searching structs by a specific field.'
+        interview: 'Range projections (&Record::score) eliminate one-off comparator lambdas and keep sort calls declarative.'
       },
       {
         id: 'oop-singleton',
         category: 'oop',
-        title: 'Thread-Safe Meyers’ Singleton',
-        standards: ['C++17', 'C++20'],
-        features: ['Magic Statics', 'Deleted Copy/Move', 'Thread Safety'],
-        summary: 'Implement a lazily initialized, thread-safe Singleton using C++11+ guaranteed thread-safe function-local statics.',
+        title: 'Meyers Singleton',
+        standards: ['C++17'],
+        featureIds: ['magic-statics', 'string-view'],
+        summary: 'Implement a thread-safe lazily initialized Singleton using guaranteed C++11+ local statics.',
         modernCode: `#include <iostream>
 #include <string_view>
 
-class Logger {
+class AuditLog {
 public:
-    static Logger& instance() noexcept {
-        static Logger inst; // Guaranteed thread-safe initialization since C++11
+    static AuditLog& instance() noexcept {
+        static AuditLog inst;
         return inst;
     }
+    AuditLog(const AuditLog&) = delete;
+    AuditLog& operator=(const AuditLog&) = delete;
 
-    Logger(const Logger&) = delete;
-    Logger& operator=(const Logger&) = delete;
-    Logger(Logger&&) = delete;
-    Logger& operator=(Logger&&) = delete;
-
-    void log(std::string_view msg) const {
-        std::cout << "[LOG] " << msg << '\\n';
+    void write(std::string_view msg) const {
+        std::cout << "[AUDIT] " << msg << '\\n';
     }
-
 private:
-    Logger() = default;
+    AuditLog() = default;
 };
 
 int main() {
-    Logger::instance().log("Service started");
-    Logger::instance().log("Listening on port 8080");
+    AuditLog::instance().write("Initialized");
     return 0;
 }`,
-        legacyCode: `// Pre-C++11 required manual double-checked locking with mutexes
-// and raw pointers that often leaked at program exit.
-class Logger {
-    static Logger* inst;
-    Logger() {}
+        legacyCode: `class AuditLog {
+    static AuditLog* inst;
 public:
-    static Logger* getInstance() {
-        if (!inst) inst = new Logger(); // Not thread-safe!
+    static AuditLog* get() {
+        if (!inst) inst = new AuditLog(); // Race condition + leak!
         return inst;
     }
 };`,
-        output: `[LOG] Service started
-[LOG] Listening on port 8080`,
-        breakdown: [
-          { term: 'Magic Statics', desc: 'The C++ standard guarantees that initialization of a function-local static variable is thread-safe, eliminating manual mutexes.' },
-          { term: '= delete Special Members', desc: 'Explicitly deleting copy and move operations enforces the single-instance invariant at compile time.' }
-        ],
-        interview: 'Also mention the trade-off: Singletons introduce global state and make unit testing harder; prefer dependency injection where possible.'
+        output: `[AUDIT] Initialized`,
+        interview: 'Also note the architectural trade-off: Singletons create hidden global state—prefer dependency injection for testable code.'
       },
       {
         id: 'oop-complex',
         category: 'oop',
-        title: 'Complex Number Operator Overloading',
+        title: 'Value Operators',
         standards: ['C++20'],
-        features: ['constexpr', 'operator+', 'Defaulted operator==', 'std::format'],
-        summary: 'Design a value-type Complex class with constexpr arithmetic, defaulted equality, and clean formatting.',
+        featureIds: ['spaceship-op', 'constexpr-consteval', 'std-format'],
+        summary: 'Build a constexpr value type with overloaded arithmetic and defaulted C++20 equality.',
         modernCode: `#include <format>
 #include <iostream>
 
 struct Complex {
-    double real{};
-    double imag{};
+    double re{}, im{};
 
-    [[nodiscard]] constexpr Complex operator+(const Complex& rhs) const noexcept {
-        return {real + rhs.real, imag + rhs.imag};
+    [[nodiscard]] constexpr Complex operator+(const Complex& o) const noexcept {
+        return {re + o.re, im + o.im};
     }
-
     [[nodiscard]] constexpr bool operator==(const Complex&) const noexcept = default;
 };
 
 int main() {
-    constexpr Complex c1{3.0, 4.0};
-    constexpr Complex c2{1.5, -2.0};
-    constexpr Complex sum = c1 + c2;
-
-    std::cout << std::format("Sum = {:.1f} + {:.1f}i\\n", sum.real, sum.imag);
-    std::cout << std::boolalpha << "Equal? " << (c1 == c2) << '\\n';
+    constexpr Complex a{3.0, 4.0}, b{1.5, -2.0};
+    constexpr Complex s = a + b;
+    std::cout << std::format("{:.1f} + {:.1f}i (eq={})\\n", s.re, s.im, a == b);
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-class Complex {
+        legacyCode: `class Complex {
     double r, i;
 public:
-    Complex(double r = 0, double i = 0) : r(r), i(i) {}
-    Complex operator+(const Complex& o) const { return Complex(r + o.r, i + o.i); }
     bool operator==(const Complex& o) const { return r == o.r && i == o.i; }
-    void print() const { cout << r << " + " << i << "i\\n"; }
+    bool operator!=(const Complex& o) const { return !(*this == o); }
 };`,
-        output: `Sum = 4.5 + 2.0i
-Equal? false`,
-        breakdown: [
-          { term: 'Defaulted operator== (C++20)', desc: 'Automatically generates both == and != by comparing members in declaration order.' },
-          { term: 'constexpr Value Types', desc: 'Marking constructors and operators constexpr allows full compile-time math.' }
-        ],
-        interview: 'In C++20, defining operator== automatically synthesizes operator!=, cutting boilerplate in half.'
+        output: `4.5 + 2.0i (eq=false)`,
+        interview: 'In C++20, defaulting operator== automatically synthesizes operator!= as well.'
       },
 
-      // -------------------- 10. STL & RANGES --------------------
+      // -------------------- 10. STL & PIPELINES (3) --------------------
       {
-        id: 'stl-vec-to-map',
+        id: 'stl-to-map',
         category: 'stl',
-        title: 'Convert Vector of Pairs to Map',
+        title: 'Range-to-Container',
         standards: ['C++23'],
-        features: ['std::ranges::to', 'Structured Bindings', 'std::map'],
-        summary: 'Materialize a std::map directly from a range of key-value pairs using C++23 std::ranges::to.',
+        featureIds: ['ranges-to', 'structured-bindings'],
+        summary: 'Materialize a range of key-value pairs directly into a std::map with C++23 std::ranges::to.',
         modernCode: `#include <iostream>
 #include <map>
 #include <ranges>
@@ -1453,49 +1953,26 @@ Equal? false`,
 #include <vector>
 
 int main() {
-    std::vector<std::pair<int, std::string>> entries{
-        {3, "C++23"}, {1, "C++17"}, {2, "C++20"}
-    };
+    std::vector<std::pair<int, std::string>> pairs{{3, "C++23"}, {1, "C++17"}, {2, "C++20"}};
+    auto lookup = pairs | std::ranges::to<std::map>();
 
-    auto version_map = entries | std::ranges::to<std::map>();
-
-    for (const auto& [id, name] : version_map) {
-        std::cout << id << " -> " << name << '\\n';
-    }
+    for (const auto& [k, v] : lookup) std::cout << k << " -> " << v << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <map>
-#include <vector>
-using namespace std;
-
-int main() {
-    vector<pair<int, string>> entries = {{3, "C++23"}, {1, "C++17"}, {2, "C++20"}};
-    map<int, string> version_map;
-    for (size_t i = 0; i < entries.size(); ++i) {
-        version_map.insert(entries[i]);
-    }
-    for (map<int, string>::iterator it = version_map.begin(); it != version_map.end(); ++it) {
-        cout << it->first << " -> " << it->second << endl;
-    }
-    return 0;
-}`,
+        legacyCode: `map<int, string> lookup;
+for (size_t i = 0; i < pairs.size(); ++i) lookup.insert(pairs[i]);`,
         output: `1 -> C++17
 2 -> C++20
 3 -> C++23`,
-        breakdown: [
-          { term: 'std::ranges::to (C++23)', desc: 'Cleanly converts any range or view pipeline into a concrete STL container at the end of a pipe.' },
-          { term: 'Structured Bindings', desc: 'for (const auto& [id, name] : version_map) eliminates cryptic it->first / it->second syntax.' }
-        ],
-        interview: 'Always use const auto& [k, v] (by reference) when iterating over maps to avoid copying std::string values on every iteration.'
+        interview: 'std::ranges::to completes the C++20 ranges pipeline model by letting you collect views into any STL container cleanly.'
       },
       {
         id: 'stl-pipeline',
         category: 'stl',
-        title: 'Lazy Transform & Filter Pipeline',
+        title: 'Lazy Filter-Map',
         standards: ['C++20'],
-        features: ['std::views::filter', 'std::views::transform', 'Lazy Evaluation'],
-        summary: 'Filter even numbers and square them in a single lazy pass without allocating intermediate vectors.',
+        featureIds: ['ranges-views'],
+        summary: 'Compose filter and transform views to process collections in one lazy pass with zero extra allocations.',
         modernCode: `#include <iostream>
 #include <ranges>
 #include <vector>
@@ -1503,96 +1980,63 @@ int main() {
 int main() {
     const std::vector<int> nums{1, 2, 3, 4, 5, 6, 7, 8};
 
-    auto even_squares = nums
+    auto view = nums
         | std::views::filter([](int n) { return n % 2 == 0; })
         | std::views::transform([](int n) { return n * n; });
 
-    for (int val : even_squares) {
-        std::cout << val << ' ';
-    }
+    for (int v : view) std::cout << v << ' ';
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <vector>
-using namespace std;
-
-int main() {
-    vector<int> nums = {1, 2, 3, 4, 5, 6, 7, 8};
-    vector<int> evens, squares;
-    for (int n : nums) if (n % 2 == 0) evens.push_back(n);
-    for (int n : evens) squares.push_back(n * n);
-    for (int v : squares) cout << v << " ";
-    return 0;
-}`,
+        legacyCode: `vector<int> evens, squares;
+for (int n : nums) if (n % 2 == 0) evens.push_back(n);
+for (int n : evens) squares.push_back(n * n);`,
         output: `4 16 36 64`,
-        breakdown: [
-          { term: 'Lazy Evaluation', desc: 'Nothing is computed until the for-loop pulls elements; zero intermediate std::vector allocations occur.' },
-          { term: 'Composable Views', desc: 'Pipelines can be combined with std::views::take(2) to short-circuit and stop processing early.' }
-        ],
-        interview: 'Views are O(1) to construct and copy, making them ideal for building composable data-processing pipelines.'
+        interview: 'Chaining views avoids intermediate heap allocations and supports short-circuiting with std::views::take.'
       },
       {
-        id: 'stl-multiset-cmp',
+        id: 'stl-comparator',
         category: 'stl',
-        title: 'Multiset with Stateless Lambda Comparator',
+        title: 'Stateless Comparator',
         standards: ['C++20'],
-        features: ['C++20 Default-Constructible Lambdas', 'std::multiset', 'decltype'],
-        summary: 'Define a descending std::multiset using a C++20 stateless lambda directly in the template argument.',
+        featureIds: ['invocable-lambdas'],
+        summary: 'Pass a C++20 stateless lambda directly inside a container’s template argument list.',
         modernCode: `#include <iostream>
 #include <set>
 
 int main() {
-    // C++20: stateless lambdas are default-constructible and allowed in unevaluated contexts
     using DescSet = std::multiset<int, decltype([](int a, int b) { return a > b; })>;
-
     DescSet scores{85, 92, 78, 92, 99};
-    for (int s : scores) {
-        std::cout << s << ' ';
-    }
+
+    for (int s : scores) std::cout << s << ' ';
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <set>
-using namespace std;
-
-struct DescCmp {
+        legacyCode: `struct DescCmp {
     bool operator()(int a, int b) const { return a > b; }
 };
-
-int main() {
-    multiset<int, DescCmp> scores;
-    scores.insert(85); scores.insert(92); scores.insert(78);
-    for (auto it = scores.begin(); it != scores.end(); ++it)
-        cout << *it << " ";
-    return 0;
-}`,
+std::multiset<int, DescCmp> scores;`,
         output: `99 92 92 85 78`,
-        breakdown: [
-          { term: 'Unevaluated Lambda Context (C++20)', desc: 'You no longer need to define a separate comparator struct or pass a lambda instance to the container constructor.' }
-        ],
-        interview: 'Also mention transparent comparators (std::less<>) for std::map<std::string, V> so .find("literal") doesn’t allocate a temporary std::string.'
+        interview: 'C++20 makes stateless lambdas default-constructible and usable in unevaluated decltype() contexts.'
       },
 
-      // -------------------- 11. SEARCHING & SORTING --------------------
+      // -------------------- 11. SEARCH & SORT (3) --------------------
       {
-        id: 'search-binary',
+        id: 'search-lower',
         category: 'searchsort',
-        title: 'Binary Search & Lower Bound',
+        title: 'Lower-Bound Search',
         standards: ['C++20'],
-        features: ['std::ranges::binary_search', 'std::ranges::lower_bound', 'std::span'],
-        summary: 'Check membership and find insertion indices in O(log N) using C++20 range search algorithms.',
+        featureIds: ['ranges-algos', 'if-init', 'std-span'],
+        summary: 'Locate an element’s exact index in O(log N) using std::ranges::lower_bound and scoped init.',
         modernCode: `#include <algorithm>
 #include <array>
 #include <iostream>
 #include <span>
 
-void search_target(std::span<const int> sorted_data, int target) {
-    if (const auto it = std::ranges::lower_bound(sorted_data, target);
-        it != sorted_data.end() && *it == target) {
-        const auto idx = std::distance(sorted_data.begin(), it);
-        std::cout << "Found " << target << " at index " << idx << '\\n';
+void locate(std::span<const int> sorted, int target) {
+    if (const auto it = std::ranges::lower_bound(sorted, target);
+        it != sorted.end() && *it == target) {
+        std::cout << target << " at index " << std::distance(sorted.begin(), it) << '\\n';
     } else {
         std::cout << target << " not found\\n";
     }
@@ -1600,52 +2044,37 @@ void search_target(std::span<const int> sorted_data, int target) {
 
 int main() {
     constexpr std::array data{4, 11, 19, 27, 42, 55};
-    search_target(data, 27);
-    search_target(data, 30);
+    locate(data, 27);
+    locate(data, 30);
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int binarySearch(int arr[], int n, int target) {
+        legacyCode: `int binarySearch(int a[], int n, int t) {
     int l = 0, r = n - 1;
     while (l <= r) {
-        int mid = (l + r) / 2; // Potential overflow!
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) l = mid + 1;
-        else r = mid - 1;
+        int mid = (l + r) / 2; // Overflow risk!
+        if (a[mid] == t) return mid;
+        if (a[mid] < t) l = mid + 1; else r = mid - 1;
     }
     return -1;
 }`,
-        output: `Found 27 at index 3
+        output: `27 at index 3
 30 not found`,
-        breakdown: [
-          { term: 'if-statement with Initializer (C++17)', desc: 'Scopes the iterator it strictly inside the if/else block, keeping the surrounding scope clean.' },
-          { term: 'std::ranges::lower_bound', desc: 'Avoids classic manual binary search bugs like (l + r) / 2 overflow and off-by-one loop conditions.' }
-        ],
-        interview: 'If you need the index (not just a boolean), use lower_bound instead of binary_search—it gives you the iterator directly in a single O(log N) pass.'
+        interview: 'Use lower_bound instead of binary_search when you need the iterator/index rather than just a boolean.'
       },
       {
-        id: 'sort-2d-rows',
+        id: 'sort-rows',
         category: 'searchsort',
-        title: 'Sort Every Row of a 2D Array',
+        title: 'Row-Wise Sort',
         standards: ['C++20'],
-        features: ['std::ranges::for_each', 'std::ranges::sort'],
-        summary: 'Sort each row of a 2D matrix concisely by combining std::ranges::for_each with std::ranges::sort.',
+        featureIds: ['ranges-algos', 'invocable-lambdas'],
+        summary: 'Sort every row of a 2D container concisely with std::ranges::for_each and std::ranges::sort.',
         modernCode: `#include <algorithm>
 #include <iostream>
 #include <vector>
 
 int main() {
-    std::vector<std::vector<int>> grid{
-        {9, 2, 7, 1},
-        {8, 5, 3, 6},
-        {4, 0, 9, 2}
-    };
-
-    std::ranges::for_each(grid, [](auto& row) {
-        std::ranges::sort(row);
-    });
+    std::vector<std::vector<int>> grid{{9, 2, 7, 1}, {8, 5, 3, 6}};
+    std::ranges::for_each(grid, [](auto& row) { std::ranges::sort(row); });
 
     for (const auto& row : grid) {
         for (int v : row) std::cout << v << ' ';
@@ -1653,224 +2082,239 @@ int main() {
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <algorithm>
-using namespace std;
+        legacyCode: `for (int i = 0; i < 2; ++i)
+    std::sort(grid[i].begin(), grid[i].end());`,
+        output: `1 2 7 9 
+3 5 6 8`,
+        interview: 'Reach for std::ranges::stable_sort whenever the relative order of equal elements must be preserved.'
+      },
+      {
+        id: 'sort-topk',
+        category: 'searchsort',
+        title: 'Top-K Partial Sort',
+        standards: ['C++20'],
+        featureIds: ['ranges-algos', 'std-span'],
+        summary: 'Extract the top K largest elements in O(N log K) using std::ranges::partial_sort instead of sorting everything.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <span>
+#include <vector>
+
+void print_top_k(std::span<int> data, std::size_t k) {
+    k = std::min(k, data.size());
+    std::ranges::partial_sort(data, data.begin() + k, std::ranges::greater{});
+    for (int v : data.first(k)) std::cout << v << ' ';
+    std::cout << '\\n';
+}
 
 int main() {
-    int grid[3][4] = {{9,2,7,1}, {8,5,3,6}, {4,0,9,2}};
-    for (int i = 0; i < 3; i++) {
-        sort(grid[i], grid[i] + 4);
-    }
+    std::vector<int> latencies{42, 11, 95, 28, 77, 63, 19};
+    print_top_k(latencies, 3);
     return 0;
 }`,
-        output: `1 2 7 9 
-3 5 6 8 
-0 2 4 9`,
-        breakdown: [
-          { term: 'std::ranges::sort', desc: 'Guarantees O(N log N) worst-case complexity (typically Introsort) without manual pointer arithmetic.' },
-          { term: 'Generic Lambda (auto& row)', desc: 'Works seamlessly whether grid is a std::vector<std::vector<int>> or a 2D std::array.' }
-        ],
-        interview: 'Mention std::ranges::stable_sort when preserving the relative order of equal elements matters.'
+        legacyCode: `// Full O(N log N) sort wastes work when you only need top K
+std::sort(v.begin(), v.end(), std::greater<int>());`,
+        output: `95 77 63`,
+        interview: 'Using partial_sort (O(N log K)) or nth_element (O(N) average) instead of full sort is a classic C++ performance optimization.'
       },
 
-      // -------------------- 12. ERROR HANDLING --------------------
+      // -------------------- 12. ERROR HANDLING (3) --------------------
       {
         id: 'error-expected',
         category: 'errors',
-        title: 'Safe Division with std::expected',
+        title: 'Expected Result',
         standards: ['C++23'],
-        features: ['std::expected', 'std::unexpected', 'Monadic .and_then / .transform'],
-        summary: 'Return either a valid result or a typed error without throwing exceptions using C++23 std::expected.',
+        featureIds: ['std-expected', 'nodiscard-noexcept'],
+        summary: 'Propagate typed errors cleanly without exceptions using C++23 std::expected and monadic .transform.',
         modernCode: `#include <expected>
 #include <iostream>
-#include <string_view>
 
-enum class MathError { DivideByZero, NegativeInput };
+enum class MathErr { DivByZero };
 
-[[nodiscard]] constexpr std::expected<double, MathError>
-safe_divide(double a, double b) noexcept {
-    if (b == 0.0) return std::unexpected(MathError::DivideByZero);
+[[nodiscard]] constexpr std::expected<double, MathErr>
+safe_div(double a, double b) noexcept {
+    if (b == 0.0) return std::unexpected(MathErr::DivByZero);
     return a / b;
 }
 
 int main() {
-    const auto res = safe_divide(42.0, 2.0)
-        .transform([](double v) { return v * 10.0; });
+    const auto ok = safe_div(42.0, 2.0).transform([](double v) { return v * 10.0; });
+    if (ok) std::cout << "Value: " << *ok << '\\n';
 
-    if (res) {
-        std::cout << "Result: " << *res << '\\n';
-    }
-
-    const auto err = safe_divide(10.0, 0.0);
-    if (!err && err.error() == MathError::DivideByZero) {
-        std::cout << "Error: Division by zero handled safely!\\n";
-    }
+    const auto bad = safe_div(10.0, 0.0);
+    if (!bad) std::cout << "Handled DivByZero safely\\n";
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <stdexcept>
-using namespace std;
-
-double divide(double a, double b) {
-    if (b == 0) throw runtime_error("Division by zero");
+        legacyCode: `double divide(double a, double b) {
+    if (b == 0) throw std::runtime_error("div by zero");
     return a / b;
-}
-
-int main() {
-    try {
-        cout << divide(10, 0) << endl;
-    } catch (const exception& e) {
-        cout << "Error: " << e.what() << endl;
-    }
-    return 0;
 }`,
-        output: `Result: 210
-Error: Division by zero handled safely!`,
-        breakdown: [
-          { term: 'std::expected<T, E> (C++23)', desc: 'Encodes expected failure modes directly in the function signature, with zero exception-unwinding overhead.' },
-          { term: 'Monadic Operations (.transform / .and_then)', desc: 'Allows chaining fallible computations cleanly without nested if-checks.' }
-        ],
-        interview: 'Use std::expected for expected, recoverable errors (like parsing or I/O) and reserve exceptions for truly exceptional failures.'
+        output: `Value: 210
+Handled DivByZero safely`,
+        interview: 'Use std::expected for expected, recoverable failures (I/O, parsing) and reserve exceptions for truly exceptional conditions.'
       },
       {
         id: 'error-optional',
         category: 'errors',
-        title: 'Safe Lookup with std::optional',
+        title: 'Optional Lookup',
         standards: ['C++17'],
-        features: ['std::optional', 'std::nullopt', '.value_or()'],
-        summary: 'Represent a possibly absent return value safely with std::optional instead of magic sentinel values like -1 or nullptr.',
+        featureIds: ['std-optional', 'if-init', 'string-view', 'nodiscard-noexcept'],
+        summary: 'Replace magic sentinel return values (-1, nullptr) with inline std::optional and .value_or().',
         modernCode: `#include <iostream>
 #include <optional>
 #include <string_view>
 #include <unordered_map>
 
 [[nodiscard]] std::optional<int> find_port(
-    const std::unordered_map<std::string_view, int>& cfg,
-    std::string_view service
-) {
-    if (const auto it = cfg.find(service); it != cfg.end()) {
-        return it->second;
-    }
+    const std::unordered_map<std::string_view, int>& cfg, std::string_view svc) {
+    if (const auto it = cfg.find(svc); it != cfg.end()) return it->second;
     return std::nullopt;
 }
 
 int main() {
-    const std::unordered_map<std::string_view, int> config{{"http", 80}, {"https", 443}};
-
-    std::cout << "HTTPS port: " << find_port(config, "https").value_or(8080) << '\\n';
-    std::cout << "GRPC port:  " << find_port(config, "grpc").value_or(50051) << '\\n';
+    const std::unordered_map<std::string_view, int> cfg{{"https", 443}};
+    std::cout << "HTTPS: " << find_port(cfg, "https").value_or(8080) << '\\n';
+    std::cout << "GRPC:  " << find_port(cfg, "grpc").value_or(50051) << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <map>
-using namespace std;
-
-// Returns -1 if not found (magic sentinel value!)
-int findPort(const map<string, int>& cfg, const string& s) {
+        legacyCode: `int findPort(const map<string, int>& cfg, const string& s) {
     auto it = cfg.find(s);
-    return (it != cfg.end()) ? it->second : -1;
+    return (it != cfg.end()) ? it->second : -1; // Magic sentinel!
 }`,
-        output: `HTTPS port: 443
-GRPC port:  50051`,
-        breakdown: [
-          { term: 'std::optional (C++17)', desc: 'Forces the caller to acknowledge that a value might be missing, eliminating sentinel-value bugs.' },
-          { term: '.value_or(default)', desc: 'Provides a clean one-line fallback when the optional is empty.' }
-        ],
-        interview: 'std::optional stores its value inline (no heap allocation) and communicates intent far better than out-parameters or -1 sentinels.'
+        output: `HTTPS: 443
+GRPC:  50051`,
+        interview: 'std::optional stores its value inline (no heap allocation) and forces callers to acknowledge missing values.'
+      },
+      {
+        id: 'error-raii-guard',
+        category: 'errors',
+        title: 'Scope Guard',
+        standards: ['C++17', 'C++20'],
+        featureIds: ['smart-pointers', 'invocable-lambdas', 'move-semantics'],
+        summary: 'Guarantee deterministic cleanup on every exit path using a lightweight RAII ScopeGuard.',
+        modernCode: `#include <iostream>
+#include <utility>
+
+template <typename Fn>
+class ScopeGuard {
+public:
+    explicit ScopeGuard(Fn fn) : fn_(std::move(fn)) {}
+    ~ScopeGuard() { if (active_) fn_(); }
+    ScopeGuard(const ScopeGuard&) = delete;
+    void dismiss() noexcept { active_ = false; }
+private:
+    Fn fn_;
+    bool active_{true};
+};
+
+int main() {
+    std::cout << "Open transaction\\n";
+    ScopeGuard rollback{[] { std::cout << "Cleanup executed\\n"; }};
+    std::cout << "Work complete\\n";
+    return 0;
+}`,
+        legacyCode: `// Without RAII, every early return must repeat cleanup calls
+if (err1) { cleanup(); return -1; }
+if (err2) { cleanup(); return -2; }`,
+        output: `Open transaction
+Work complete
+Cleanup executed`,
+        interview: 'RAII scope guards ensure C handles, locks, and transactions are released even when exceptions or early returns occur.'
       },
 
-      // -------------------- 13. DATE & TIME --------------------
+      // -------------------- 13. DATE & TIME (3) --------------------
       {
-        id: 'chrono-now-utc',
+        id: 'chrono-zoned',
         category: 'chrono',
-        title: 'Current Date, Time & Local-to-UTC',
+        title: 'Zoned Timestamps',
         standards: ['C++20'],
-        features: ['std::chrono::system_clock', 'std::chrono::zoned_time', 'std::format'],
-        summary: 'Format UTC and local timezone timestamps cleanly using C++20 <chrono> timezones and std::format.',
+        featureIds: ['chrono-tz', 'std-format'],
+        summary: 'Format UTC and local IANA timezone timestamps safely with C++20 zoned_time.',
         modernCode: `#include <chrono>
 #include <format>
 #include <iostream>
 
 int main() {
     using namespace std::chrono;
+    const auto utc = floor<seconds>(system_clock::now());
+    const zoned_time local{current_zone(), utc};
 
-    const auto now_utc = floor<seconds>(system_clock::now());
-    const zoned_time local_time{current_zone(), now_utc};
-
-    std::cout << std::format("UTC Time:   {:%Y-%m-%d %H:%M:%S} UTC\\n", now_utc);
-    std::cout << std::format("Local Time: {:%Y-%m-%d %H:%M:%S %Z}\\n", local_time);
+    std::cout << std::format("UTC:   {:%Y-%m-%d %H:%M:%S}\\n", utc);
+    std::cout << std::format("Local: {:%Y-%m-%d %H:%M:%S %Z}\\n", local);
     return 0;
 }`,
-        legacyCode: `#include <ctime>
-#include <iostream>
-using namespace std;
-
-int main() {
-    time_t now = time(0);
-    // ctime/localtime return pointers to static buffers (NOT thread-safe!)
-    cout << "Local: " << ctime(&now);
-    return 0;
-}`,
-        output: `UTC Time:   2026-12-05 17:30:00 UTC
-Local Time: 2026-12-05 23:00:00 IST`,
-        breakdown: [
-          { term: 'std::chrono::zoned_time (C++20)', desc: 'Built-in IANA timezone database support—completely thread-safe unlike legacy std::localtime().' },
-          { term: 'Chrono Format Specifiers', desc: 'std::format supports strftime-like specifiers directly on chrono time_points.' }
-        ],
-        interview: 'Always point out that legacy C functions like localtime() and gmtime() use shared static memory and are NOT thread-safe.'
+        legacyCode: `time_t now = time(0);
+cout << ctime(&now); // Uses shared static buffer: NOT thread-safe!`,
+        output: `UTC:   2026-12-05 18:10:00
+Local: 2026-12-05 23:40:00 IST`,
+        interview: 'Legacy localtime() and ctime() return pointers to shared static memory and are NOT thread-safe; C++20 zoned_time is completely safe.'
       },
       {
         id: 'chrono-calendar',
         category: 'chrono',
-        title: 'Calendar Dates & Leap Year Check',
+        title: 'Calendar Validation',
         standards: ['C++20'],
-        features: ['std::chrono::year_month_day', 'year::is_leap()', 'Calendar Literals'],
-        summary: 'Validate calendar dates and check leap years at compile time using C++20 chrono calendar types.',
+        featureIds: ['chrono-calendar', 'constexpr-consteval'],
+        summary: 'Construct and validate calendar dates and leap years at compile time using chrono literals.',
         modernCode: `#include <chrono>
 #include <iostream>
 
 int main() {
     using namespace std::chrono;
+    constexpr year_month_day leap = 2024y / February / 29d;
+    constexpr year_month_day bad  = 2026y / February / 29d;
 
-    constexpr year_month_day leap_day = 2024y / February / 29d;
-    constexpr year_month_day non_leap = 2026y / February / 29d;
-
-    std::cout << std::boolalpha;
-    std::cout << "2024 is leap year? " << year{2024}.is_leap() << '\\n';
-    std::cout << "2024-02-29 valid?  " << leap_day.ok() << '\\n';
-    std::cout << "2026-02-29 valid?  " << non_leap.ok() << '\\n';
+    std::cout << std::boolalpha
+              << "2024 leap: " << year{2024}.is_leap() << '\\n'
+              << "2024-02-29 ok: " << leap.ok() << '\\n'
+              << "2026-02-29 ok: " << bad.ok() << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-bool isLeap(int y) {
+        legacyCode: `bool isLeap(int y) {
     return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
-}
+}`,
+        output: `2024 leap: true
+2024-02-29 ok: true
+2026-02-29 ok: false`,
+        interview: 'Strong calendar types (year, month, day) prevent accidentally swapping day and month integers.'
+      },
+      {
+        id: 'chrono-bench',
+        category: 'chrono',
+        title: 'Steady Benchmark',
+        standards: ['C++20'],
+        featureIds: ['chrono-tz', 'std-format'],
+        summary: 'Measure elapsed execution time accurately with monotonic steady_clock and typed durations.',
+        modernCode: `#include <chrono>
+#include <format>
+#include <iostream>
 
 int main() {
-    cout << (isLeap(2024) ? "true" : "false") << endl;
+    using namespace std::chrono;
+    const auto start = steady_clock::now();
+
+    volatile long long sum = 0;
+    for (int i = 0; i < 100000; ++i) sum += i;
+
+    const auto elapsed = duration_cast<microseconds>(steady_clock::now() - start);
+    std::cout << std::format("Elapsed: {}\\n", elapsed);
     return 0;
 }`,
-        output: `2024 is leap year? true
-2024-02-29 valid?  true
-2026-02-29 valid?  false`,
-        breakdown: [
-          { term: 'Calendar Literals (2024y / February / 29d)', desc: 'Type-safe date construction that prevents accidentally swapping month and day integers.' },
-          { term: '.ok() & .is_leap()', desc: 'Standard, constexpr-ready calendar validation built right into <chrono>.' }
-        ],
-        interview: 'Strong typing in C++20 <chrono> (year, month, day) eliminates an entire class of date-ordering bugs.'
+        legacyCode: `clock_t t = clock();
+// clock() measures CPU time on POSIX and wall time on Windows!
+double ms = 1000.0 * (clock() - t) / CLOCKS_PER_SEC;`,
+        output: `Elapsed: 142us`,
+        interview: 'Always use steady_clock (monotonic) rather than system_clock for benchmarking so NTP adjustments cannot skew measurements.'
       },
 
-      // -------------------- 14. MISCELLANEOUS --------------------
+      // -------------------- 14. SYSTEMS & UTILITIES (3) --------------------
       {
-        id: 'misc-quadratic',
+        id: 'misc-variant',
         category: 'misc',
-        title: 'Quadratic Roots Solver',
+        title: 'Variant Sum Type',
         standards: ['C++17'],
-        features: ['std::variant', 'std::visit', 'Structured Bindings', 'std::monostate'],
-        summary: 'Model the three mathematical outcomes (no real roots, one root, two roots) cleanly with a type-safe std::variant.',
+        featureIds: ['std-variant', 'if-constexpr', 'nodiscard-noexcept'],
+        summary: 'Model mutually exclusive mathematical outcomes cleanly with std::variant and exhaustive std::visit.',
         modernCode: `#include <cmath>
 #include <iostream>
 #include <utility>
@@ -1878,7 +2322,7 @@ int main() {
 
 using Roots = std::variant<std::monostate, double, std::pair<double, double>>;
 
-[[nodiscard]] Roots solve_quadratic(double a, double b, double c) noexcept {
+[[nodiscard]] Roots solve_quad(double a, double b, double c) noexcept {
     const double d = b * b - 4.0 * a * c;
     if (d < 0.0) return std::monostate{};
     if (d == 0.0) return -b / (2.0 * a);
@@ -1887,107 +2331,101 @@ using Roots = std::variant<std::monostate, double, std::pair<double, double>>;
 }
 
 int main() {
-    const auto roots = solve_quadratic(1.0, -5.0, 6.0);
     std::visit([](const auto& r) {
         using T = std::decay_t<decltype(r)>;
-        if constexpr (std::is_same_v<T, std::monostate>) {
-            std::cout << "No real roots\\n";
-        } else if constexpr (std::is_same_v<T, double>) {
-            std::cout << "Single root: " << r << '\\n';
-        } else {
-            std::cout << "Two roots: " << r.first << " and " << r.second << '\\n';
-        }
-    }, roots);
+        if constexpr (std::is_same_v<T, std::monostate>) std::cout << "No real roots\\n";
+        else if constexpr (std::is_same_v<T, double>) std::cout << "One root: " << r << '\\n';
+        else std::cout << "Two roots: " << r.first << ", " << r.second << '\\n';
+    }, solve_quad(1.0, -5.0, 6.0));
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <cmath>
-using namespace std;
-
-int main() {
-    double a = 1, b = -5, c = 6;
-    double d = b * b - 4 * a * c;
-    if (d > 0)
-        cout << (-b + sqrt(d)) / (2 * a) << " " << (-b - sqrt(d)) / (2 * a);
-    else if (d == 0)
-        cout << -b / (2 * a);
-    else
-        cout << "No real roots";
-    return 0;
-}`,
-        output: `Two roots: 3 and 2`,
-        breakdown: [
-          { term: 'std::variant (C++17)', desc: 'A type-safe discriminated union that replaces raw C unions and boolean flags.' },
-          { term: 'std::visit + if constexpr', desc: 'Guarantees exhaustive compile-time handling of every possible outcome.' }
-        ],
-        interview: 'std::variant + std::visit enables algebraic data types (sum types) in C++ with zero heap allocation.'
+        legacyCode: `// C unions + manual enum tag: easy to read the wrong member (UB!)
+struct Result { int tag; double r1, r2; };`,
+        output: `Two roots: 3, 2`,
+        interview: 'std::variant + std::visit brings type-safe algebraic sum types to C++ with zero heap allocation.'
       },
       {
         id: 'misc-random',
         category: 'misc',
-        title: 'Random Doubles Generation (<random>)',
+        title: 'Mersenne PRNG',
         standards: ['C++17', 'C++20'],
-        features: ['std::mt19937_64', 'std::uniform_real_distribution', 'std::random_device'],
-        summary: 'Generate unbiased, high-quality floating-point random numbers using <random> instead of legacy rand().',
+        featureIds: ['modern-random', 'std-format'],
+        summary: 'Generate unbiased floating-point samples with std::mt19937_64 and std::uniform_real_distribution.',
         modernCode: `#include <format>
 #include <iostream>
 #include <random>
 
 int main() {
-    std::random_device rd;
-    std::mt19937_64 engine{rd()};
+    std::mt19937_64 rng{std::random_device{}()};
     std::uniform_real_distribution<double> dist{0.0, 1.0};
 
-    std::cout << "5 uniform random doubles in [0.0, 1.0):\\n";
-    for (int i = 0; i < 5; ++i) {
-        std::cout << std::format("  {:.6f}\\n", dist(engine));
+    for (int i = 0; i < 3; ++i) {
+        std::cout << std::format("Sample {}: {:.6f}\\n", i + 1, dist(rng));
     }
     return 0;
 }`,
-        legacyCode: `#include <cstdlib>
-#include <ctime>
+        legacyCode: `srand(time(0)); // Global state, low entropy, modulo bias!
+double x = (double)rand() / RAND_MAX;`,
+        output: `Sample 1: 0.417022
+Sample 2: 0.720324
+Sample 3: 0.000114`,
+        interview: 'rand() uses global mutable state (not thread-safe) and suffers from modulo bias; always use <random> engines and distributions.'
+      },
+      {
+        id: 'misc-jthread',
+        category: 'misc',
+        title: 'Cooperative Thread',
+        standards: ['C++20'],
+        featureIds: ['std-jthread', 'invocable-lambdas'],
+        summary: 'Launch an auto-joining RAII background worker with cooperative stop_token cancellation.',
+        modernCode: `#include <chrono>
 #include <iostream>
-using namespace std;
+#include <thread>
 
 int main() {
-    srand(time(0)); // Low entropy, poor distribution, not thread-safe
-    for (int i = 0; i < 5; ++i) {
-        cout << (double)rand() / RAND_MAX << endl;
-    }
+    std::jthread worker([](std::stop_token st) {
+        int tick = 0;
+        while (!st.stop_requested() && tick < 3) {
+            std::cout << "Worker tick " << ++tick << '\\n';
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        std::cout << "Worker exited cleanly\\n";
+    });
+    // Destructor automatically requests stop and joins!
     return 0;
 }`,
-        output: `5 uniform random doubles in [0.0, 1.0):
-  0.417022
-  0.720324
-  0.000114
-  0.302333
-  0.146756`,
-        breakdown: [
-          { term: 'std::mt19937_64', desc: '64-bit Mersenne Twister engine with a massive period and far superior statistical quality over rand().' },
-          { term: 'std::uniform_real_distribution', desc: 'Eliminates modulo bias and produces exact floating-point ranges.' }
-        ],
-        interview: 'rand() is considered harmful in modern C++: it uses global mutable state (not thread-safe), has low RAND_MAX (32767 on Windows), and introduces modulo bias.'
+        legacyCode: `std::thread t([]{ /* work */ });
+// If an exception occurs before t.join(), std::terminate() crashes the app!
+t.join();`,
+        output: `Worker tick 1
+Worker tick 2
+Worker tick 3
+Worker exited cleanly`,
+        interview: 'std::jthread fixes std::thread’s biggest footgun by automatically requesting cancellation and joining on scope exit.'
       }
     ];
 
     // =========================================================================
-    // 3. STATE MANAGEMENT
+    // 4. STATE MANAGEMENT
     // =========================================================================
     const state = {
+      mode: 'patterns',          // 'patterns' | 'features'
       activeCategory: 'all',
       activeStandard: 'All',
       searchQuery: '',
       selectedExampleId: null,
-      codeTab: 'modern', // 'modern' | 'legacy'
+      selectedFeatureId: null,
+      returnToExampleId: null,   // Tracks if user clicked a feature link from a pattern
+      codeTab: 'modern'          // 'modern' | 'legacy'
     };
 
     const STANDARDS = ['All', 'C++17', 'C++20', 'C++23'];
 
     // =========================================================================
-    // 4. LIGHTWEIGHT SINGLE-PASS C++ SYNTAX HIGHLIGHTER
+    // 5. SYNTAX HIGHLIGHTER & HELPERS
     // =========================================================================
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
@@ -1995,7 +2433,7 @@ int main() {
 
     function highlightCpp(code) {
       const escaped = escapeHtml(code);
-      const tokenRegex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[ \t]*[a-zA-Z_]+(?:[ \t]+&lt;[^&\n]+&gt;)?)|(\[\[[a-zA-Z0-9_:]+\]\])|(\bstd::[a-zA-Z0-9_:]+)|\b(constexpr|consteval|noexcept|auto|return|if|else|for|while|struct|class|public|private|template|typename|concept|requires|const|static|void|bool|int|double|float|char|long|unsigned|true|false|nullptr|using|namespace|operator|delete|default|explicit|override|final|new|try|catch|throw|enum|static_assert)\b|(\b\d+(?:\.\d+)?(?:uz|u|l|ll|f|y|d|_F)?\b)/g;
+      const tokenRegex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[ \t]*[a-zA-Z_]+(?:[ \t]+&lt;[^&\n]+&gt;)?)|(\[\[[a-zA-Z0-9_:]+\]\])|(\bstd::[a-zA-Z0-9_:]+)|\b(constexpr|consteval|noexcept|auto|return|if|else|for|while|struct|class|public|private|template|typename|concept|requires|const|static|void|bool|int|double|float|char|long|unsigned|true|false|nullptr|using|namespace|operator|delete|default|explicit|override|final|new|try|catch|throw|enum|static_assert|volatile)\b|(\b\d+(?:\.\d+)?(?:e-?\d+)?(?:uz|u|l|ll|f|y|d|_F)?\b)/g;
 
       return escaped.replace(tokenRegex, (match, comment, str, preproc, attr, stdId, kw, num) => {
         if (comment) return `<span class="tok-comment">${comment}</span>`;
@@ -2009,8 +2447,31 @@ int main() {
       });
     }
 
+    function getStandardBadgeClass(std) {
+      if (std === 'C++23') return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/25';
+      if (std === 'C++20') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25';
+    }
+
+    function copyTextToClipboard(text, labelEl, defaultLabel) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        labelEl.textContent = 'Copied!';
+        setTimeout(() => { labelEl.textContent = defaultLabel; }, 1500);
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(ta);
+    }
+
     // =========================================================================
-    // 5. FILTERING LOGIC
+    // 6. FILTERING LOGIC
     // =========================================================================
     function getFilteredExamples() {
       const q = state.searchQuery.trim().toLowerCase();
@@ -2020,27 +2481,92 @@ int main() {
         if (!matchCat || !matchStd) return false;
         if (!q) return true;
         const catName = CATEGORIES.find(c => c.id === ex.category)?.name.toLowerCase() || '';
+        const featMatch = ex.featureIds.some(fid => {
+          const f = FEATURE_MAP[fid];
+          return f && (f.name.toLowerCase().includes(q) || f.header.toLowerCase().includes(q));
+        });
         return (
           ex.title.toLowerCase().includes(q) ||
           ex.summary.toLowerCase().includes(q) ||
           catName.includes(q) ||
-          ex.features.some(f => f.toLowerCase().includes(q)) ||
+          featMatch ||
           ex.standards.some(s => s.toLowerCase().includes(q))
         );
       });
     }
 
-    // =========================================================================
-    // 6. RENDERING FUNCTIONS
-    // =========================================================================
-    function getStandardBadgeClass(std) {
-      if (std === 'C++23') return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/25';
-      if (std === 'C++20') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
-      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25';
+    function getFilteredFeatures() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return FEATURES.filter(f => {
+        const matchStd = state.activeStandard === 'All' || f.standard === state.activeStandard;
+        if (!matchStd) return false;
+        if (!q) return true;
+        return (
+          f.name.toLowerCase().includes(q) ||
+          f.summary.toLowerCase().includes(q) ||
+          f.header.toLowerCase().includes(q) ||
+          f.standard.toLowerCase().includes(q)
+        );
+      });
     }
 
-    function renderStandardFilters() {
-      const html = STANDARDS.map(std => {
+    // =========================================================================
+    // 7. NAVIGATION ACTIONS
+    // =========================================================================
+    function openPattern(exampleId) {
+      state.mode = 'patterns';
+      state.selectedExampleId = exampleId;
+      state.selectedFeatureId = null;
+      state.returnToExampleId = null;
+      state.codeTab = 'modern';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFeature(featureId, fromExampleId = null) {
+      state.mode = 'features';
+      state.selectedFeatureId = featureId;
+      state.selectedExampleId = null;
+      state.returnToExampleId = fromExampleId;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFeaturesDirectory() {
+      state.mode = 'features';
+      state.selectedFeatureId = null;
+      state.selectedExampleId = null;
+      state.returnToExampleId = null;
+      closeMobileSidebar();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPatternsDirectory(categoryId = state.activeCategory) {
+      state.mode = 'patterns';
+      state.activeCategory = categoryId;
+      state.selectedExampleId = null;
+      state.selectedFeatureId = null;
+      state.returnToExampleId = null;
+      closeMobileSidebar();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 8. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderHeaderControls() {
+      const pActive = state.mode === 'patterns';
+      const activeCls = 'bg-emerald-600 text-white shadow-sm';
+      const inactiveCls = 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800';
+
+      document.getElementById('nav-mode-patterns').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${pActive ? activeCls : inactiveCls}`;
+      document.getElementById('nav-mode-features').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${!pActive ? 'bg-teal-600 text-white shadow-sm' : inactiveCls}`;
+      document.getElementById('nav-mode-patterns-mobile').className = `px-2.5 py-1 rounded-md text-xs font-semibold transition ${pActive ? activeCls : inactiveCls}`;
+      document.getElementById('nav-mode-features-mobile').className = `px-2.5 py-1 rounded-md text-xs font-semibold transition ${!pActive ? 'bg-teal-600 text-white shadow-sm' : inactiveCls}`;
+
+      const stdHtml = STANDARDS.map(std => {
         const active = state.activeStandard === std;
         const cls = active
           ? 'bg-emerald-600 text-white shadow-sm'
@@ -2048,21 +2574,33 @@ int main() {
         return `<button data-std="${std}" class="std-pill px-3 py-1 rounded-lg text-xs font-semibold transition shrink-0 ${cls}">${std}</button>`;
       }).join('');
 
-      document.getElementById('std-filters-desktop').innerHTML = html;
-      document.getElementById('std-filters-mobile').innerHTML = html;
+      document.getElementById('std-filters-desktop').innerHTML = stdHtml;
+      document.getElementById('std-filters-mobile').innerHTML = stdHtml;
 
       document.querySelectorAll('.std-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeStandard = btn.dataset.std;
           state.selectedExampleId = null;
+          state.selectedFeatureId = null;
           renderAll();
         });
       });
     }
 
     function renderSidebar() {
+      // Feature Guide button highlight
+      const featBtn = document.getElementById('sidebar-features-btn');
+      const featActive = state.mode === 'features';
+      featBtn.className = `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+        featActive
+          ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
+          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
+      }`;
+      document.getElementById('sidebar-feature-count').textContent = FEATURES.length;
+
+      // Category list
       const nav = document.getElementById('category-nav');
-      const allActive = state.activeCategory === 'all';
+      const allActive = state.mode === 'patterns' && state.activeCategory === 'all';
 
       let html = `
         <button data-cat="all" class="cat-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
@@ -2070,7 +2608,7 @@ int main() {
             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold'
             : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
         }">
-          <span class="truncate">All Examples</span>
+          <span class="truncate">All Patterns</span>
           <span class="text-xs font-mono px-2 py-0.5 rounded-md ${
             allActive ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
           }">${EXAMPLES.length}</span>
@@ -2080,7 +2618,7 @@ int main() {
 
       CATEGORIES.forEach((cat, idx) => {
         const count = EXAMPLES.filter(e => e.category === cat.id).length;
-        const active = state.activeCategory === cat.id;
+        const active = state.mode === 'patterns' && state.activeCategory === cat.id;
         html += `
           <button data-cat="${cat.id}" class="cat-btn w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-[13px] transition ${
             active
@@ -2096,27 +2634,21 @@ int main() {
       });
 
       nav.innerHTML = html;
-      document.getElementById('total-count-badge').textContent = `${EXAMPLES.length} Examples`;
+      document.getElementById('total-count-badge').textContent = `${EXAMPLES.length} Patterns`;
 
       nav.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeCategory = btn.dataset.cat;
-          state.selectedExampleId = null;
-          closeMobileSidebar();
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
+        btn.addEventListener('click', () => openPatternsDirectory(btn.dataset.cat));
       });
     }
 
-    function renderDirectory() {
+    function renderPatternsDirectory() {
       const filtered = getFilteredExamples();
       const grid = document.getElementById('examples-grid');
       const emptyState = document.getElementById('empty-state');
 
       const catObj = CATEGORIES.find(c => c.id === state.activeCategory);
       document.getElementById('view-badge-text').textContent = catObj ? catObj.name : 'All 14 Categories';
-      document.getElementById('view-title').textContent = catObj ? catObj.name : 'Modern C++ Programming Examples';
+      document.getElementById('view-title').textContent = catObj ? catObj.name : 'Modern C++ Patterns';
       document.getElementById('visible-count').textContent = filtered.length;
 
       if (filtered.length === 0) {
@@ -2131,9 +2663,11 @@ int main() {
         const stdBadges = ex.standards.map(s =>
           `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${getStandardBadgeClass(s)}">${s}</span>`
         ).join('');
-        const featureTags = ex.features.slice(0, 3).map(f =>
-          `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(f)}</span>`
-        ).join('');
+        const featureTags = ex.featureIds.map(fid => {
+          const f = FEATURE_MAP[fid];
+          if (!f) return '';
+          return `<button type="button" data-fid="${fid}" class="card-feature-link px-2 py-0.5 rounded-md text-[11px] font-mono bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/20 transition">${escapeHtml(f.name)}</button>`;
+        }).join('');
 
         return `
           <article data-id="${ex.id}" class="example-card group cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 hover:border-emerald-500/60 hover:shadow-lg hover:shadow-emerald-500/5 transition-all flex flex-col justify-between gap-4">
@@ -2142,10 +2676,10 @@ int main() {
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">${catName}</span>
                 <div class="flex items-center gap-1 shrink-0">${stdBadges}</div>
               </div>
-              <h3 class="text-base font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">${ex.title}</h3>
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">${ex.summary}</p>
+              <h3 class="text-base font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">${escapeHtml(ex.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(ex.summary)}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
               ${featureTags}
             </div>
           </article>
@@ -2153,16 +2687,17 @@ int main() {
       }).join('');
 
       grid.querySelectorAll('.example-card').forEach(card => {
-        card.addEventListener('click', () => {
-          state.selectedExampleId = card.dataset.id;
-          state.codeTab = 'modern';
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+        card.addEventListener('click', () => openPattern(card.dataset.id));
+      });
+      grid.querySelectorAll('.card-feature-link').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openFeature(btn.dataset.fid, null);
         });
       });
     }
 
-    function renderDetail() {
+    function renderPatternDetail() {
       const ex = EXAMPLES.find(e => e.id === state.selectedExampleId);
       if (!ex) return;
 
@@ -2173,22 +2708,8 @@ int main() {
 
       prevBtn.disabled = currentIdx <= 0;
       nextBtn.disabled = currentIdx === -1 || currentIdx >= filtered.length - 1;
-      prevBtn.onclick = () => {
-        if (currentIdx > 0) {
-          state.selectedExampleId = filtered[currentIdx - 1].id;
-          state.codeTab = 'modern';
-          renderDetail();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      };
-      nextBtn.onclick = () => {
-        if (currentIdx < filtered.length - 1) {
-          state.selectedExampleId = filtered[currentIdx + 1].id;
-          state.codeTab = 'modern';
-          renderDetail();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      };
+      prevBtn.onclick = () => { if (currentIdx > 0) openPattern(filtered[currentIdx - 1].id); };
+      nextBtn.onclick = () => { if (currentIdx < filtered.length - 1) openPattern(filtered[currentIdx + 1].id); };
 
       const catName = CATEGORIES.find(c => c.id === ex.category)?.name || '';
       document.getElementById('detail-badges').innerHTML = `
@@ -2199,7 +2720,6 @@ int main() {
       document.getElementById('detail-title').textContent = ex.title;
       document.getElementById('detail-desc').textContent = ex.summary;
 
-      // Update code tabs
       const tabModern = document.getElementById('tab-modern');
       const tabLegacy = document.getElementById('tab-legacy');
       const activeTabCls = 'bg-emerald-600 text-white shadow-sm';
@@ -2212,46 +2732,165 @@ int main() {
       document.getElementById('detail-code').innerHTML = highlightCpp(rawCode);
       document.getElementById('detail-output').textContent = ex.output;
 
-      document.getElementById('detail-breakdown').innerHTML = ex.breakdown.map(item => `
-        <li class="flex items-start gap-2.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
-          <div>
-            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.term)}:</span>
-            <span class="ml-1">${escapeHtml(item.desc)}</span>
-          </div>
-        </li>
-      `).join('');
+      // Render clickable links to each feature's explanation page
+      const linksEl = document.getElementById('detail-feature-links');
+      linksEl.innerHTML = ex.featureIds.map(fid => {
+        const f = FEATURE_MAP[fid];
+        if (!f) return '';
+        return `
+          <button type="button" data-fid="${fid}" class="pattern-to-feature-link group text-left p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-teal-500/70 transition flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 group-hover:underline">${escapeHtml(f.name)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border ${getStandardBadgeClass(f.standard)}">${f.standard}</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(f.summary)}</p>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-teal-500 shrink-0 mt-1 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        `;
+      }).join('');
+
+      linksEl.querySelectorAll('.pattern-to-feature-link').forEach(btn => {
+        btn.addEventListener('click', () => openFeature(btn.dataset.fid, ex.id));
+      });
 
       document.getElementById('detail-interview').textContent = ex.interview;
     }
 
+    function renderFeaturesDirectory() {
+      const filtered = getFilteredFeatures();
+      const grid = document.getElementById('features-grid');
+      const empty = document.getElementById('features-empty-state');
+
+      document.getElementById('visible-features-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(f => {
+        const usageCount = EXAMPLES.filter(ex => ex.featureIds.includes(f.id)).length;
+        return `
+          <article data-fid="${f.id}" class="feature-card group cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 hover:border-teal-500/60 hover:shadow-lg hover:shadow-teal-500/5 transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(f.header)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${getStandardBadgeClass(f.standard)}">${f.standard}</span>
+              </div>
+              <h3 class="text-base font-bold group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">${escapeHtml(f.name)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(f.summary)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Used in <strong class="text-slate-800 dark:text-slate-200">${usageCount}</strong> ${usageCount === 1 ? 'pattern' : 'patterns'}</span>
+              <span class="font-semibold text-teal-600 dark:text-teal-400 group-hover:translate-x-0.5 transition">Read guide &rarr;</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.feature-card').forEach(card => {
+        card.addEventListener('click', () => openFeature(card.dataset.fid, null));
+      });
+    }
+
+    function renderFeatureDetail() {
+      const f = FEATURE_MAP[state.selectedFeatureId];
+      if (!f) return;
+
+      const backLabel = document.getElementById('feature-back-label');
+      if (state.returnToExampleId) {
+        const origin = EXAMPLES.find(e => e.id === state.returnToExampleId);
+        backLabel.textContent = origin ? `Back to "${origin.title}"` : 'Back to Pattern';
+      } else {
+        backLabel.textContent = 'Back to Feature Guide';
+      }
+
+      document.getElementById('fdet-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(f.header)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${getStandardBadgeClass(f.standard)}">${f.standard}</span>
+      `;
+      document.getElementById('fdet-title').textContent = f.name;
+      document.getElementById('fdet-summary').textContent = f.summary;
+      document.getElementById('fdet-explanation').textContent = f.explanation;
+      document.getElementById('fdet-snippet').innerHTML = highlightCpp(f.snippet);
+
+      document.getElementById('fdet-benefits').innerHTML = f.benefits.map(b => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+          <span>${escapeHtml(b)}</span>
+        </li>
+      `).join('');
+      document.getElementById('fdet-pitfall').textContent = f.pitfall;
+
+      // Related patterns using this feature
+      const related = EXAMPLES.filter(ex => ex.featureIds.includes(f.id));
+      const relContainer = document.getElementById('fdet-related-patterns');
+      relContainer.innerHTML = related.map(ex => {
+        const catName = CATEGORIES.find(c => c.id === ex.category)?.name || '';
+        return `
+          <button type="button" data-id="${ex.id}" class="feature-to-pattern-link group text-left p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/70 transition flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${catName}</div>
+              <div class="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 mt-0.5">${escapeHtml(ex.title)}</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(ex.summary)}</p>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-500 shrink-0 mt-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        `;
+      }).join('');
+
+      relContainer.querySelectorAll('.feature-to-pattern-link').forEach(btn => {
+        btn.addEventListener('click', () => openPattern(btn.dataset.id));
+      });
+    }
+
     function renderAll() {
-      renderStandardFilters();
+      renderHeaderControls();
       renderSidebar();
 
-      const dirView = document.getElementById('directory-view');
-      const detView = document.getElementById('detail-view');
+      const views = {
+        patDir: document.getElementById('directory-view'),
+        patDet: document.getElementById('detail-view'),
+        featDir: document.getElementById('features-directory-view'),
+        featDet: document.getElementById('feature-detail-view')
+      };
 
-      if (state.selectedExampleId) {
-        dirView.classList.add('hidden');
-        detView.classList.remove('hidden');
-        renderDetail();
+      Object.values(views).forEach(v => v.classList.add('hidden'));
+
+      if (state.mode === 'features') {
+        if (state.selectedFeatureId) {
+          views.featDet.classList.remove('hidden');
+          renderFeatureDetail();
+        } else {
+          views.featDir.classList.remove('hidden');
+          renderFeaturesDirectory();
+        }
       } else {
-        detView.classList.add('hidden');
-        dirView.classList.remove('hidden');
-        renderDirectory();
+        if (state.selectedExampleId) {
+          views.patDet.classList.remove('hidden');
+          renderPatternDetail();
+        } else {
+          views.patDir.classList.remove('hidden');
+          renderPatternsDirectory();
+        }
       }
     }
 
     // =========================================================================
-    // 7. EVENT LISTENERS & INTERACTIONS
+    // 9. EVENT LISTENERS
     // =========================================================================
-    // Theme toggle
     document.getElementById('theme-toggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
     });
 
-    // Mobile sidebar drawer
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
     function openMobileSidebar() {
@@ -2266,15 +2905,19 @@ int main() {
     document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
     backdrop.addEventListener('click', closeMobileSidebar);
 
-    // Home brand button
+    // Header & Sidebar mode buttons
+    document.getElementById('nav-mode-patterns').addEventListener('click', () => openPatternsDirectory());
+    document.getElementById('nav-mode-features').addEventListener('click', () => openFeaturesDirectory());
+    document.getElementById('nav-mode-patterns-mobile').addEventListener('click', () => openPatternsDirectory());
+    document.getElementById('nav-mode-features-mobile').addEventListener('click', () => openFeaturesDirectory());
+    document.getElementById('sidebar-features-btn').addEventListener('click', () => openFeaturesDirectory());
+
     document.getElementById('brand-home-btn').addEventListener('click', () => {
-      state.activeCategory = 'all';
       state.activeStandard = 'All';
       state.searchQuery = '';
-      state.selectedExampleId = null;
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
-      renderAll();
+      openPatternsDirectory('all');
     });
 
     // Live Search
@@ -2283,6 +2926,7 @@ int main() {
     searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       state.selectedExampleId = null;
+      state.selectedFeatureId = null;
       clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
       renderAll();
     });
@@ -2294,51 +2938,49 @@ int main() {
       searchInput.focus();
     });
 
-    // Reset filters from empty state
-    document.getElementById('reset-filters-btn').addEventListener('click', () => {
-      state.activeCategory = 'all';
+    function resetAllFilters() {
       state.activeStandard = 'All';
       state.searchQuery = '';
       searchInput.value = '';
       clearSearchBtn.classList.add('hidden');
       renderAll();
-    });
+    }
+    document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('reset-feature-filters-btn').addEventListener('click', resetAllFilters);
 
-    // Detail view buttons
+    // Pattern Detail controls
     document.getElementById('back-to-list-btn').addEventListener('click', () => {
       state.selectedExampleId = null;
       renderAll();
     });
     document.getElementById('tab-modern').addEventListener('click', () => {
       state.codeTab = 'modern';
-      renderDetail();
+      renderPatternDetail();
     });
     document.getElementById('tab-legacy').addEventListener('click', () => {
       state.codeTab = 'legacy';
-      renderDetail();
+      renderPatternDetail();
     });
-
-    // Copy Code button (iFrame-safe using execCommand fallback)
     document.getElementById('copy-code-btn').addEventListener('click', () => {
       const ex = EXAMPLES.find(e => e.id === state.selectedExampleId);
       if (!ex) return;
       const text = state.codeTab === 'modern' ? ex.modernCode : ex.legacyCode;
+      copyTextToClipboard(text, document.getElementById('copy-code-label'), 'Copy Code');
+    });
 
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        const label = document.getElementById('copy-code-label');
-        label.textContent = 'Copied!';
-        setTimeout(() => { label.textContent = 'Copy Code'; }, 1500);
-      } catch (err) {
-        console.error('Copy failed', err);
+    // Feature Detail controls
+    document.getElementById('feature-back-btn').addEventListener('click', () => {
+      if (state.returnToExampleId) {
+        openPattern(state.returnToExampleId);
+      } else {
+        openFeaturesDirectory();
       }
-      document.body.removeChild(ta);
+    });
+    document.getElementById('open-all-features-btn').addEventListener('click', () => openFeaturesDirectory());
+    document.getElementById('copy-feature-snippet-btn').addEventListener('click', () => {
+      const f = FEATURE_MAP[state.selectedFeatureId];
+      if (!f) return;
+      copyTextToClipboard(f.snippet, document.getElementById('copy-feature-snippet-label'), 'Copy Snippet');
     });
 
     // Initial render
