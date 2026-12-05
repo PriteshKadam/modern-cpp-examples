@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern C++ Programming Examples (C++17 / C++20 / C++23)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            gfg: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    /* Syntax highlighting tokens */
+    .tok-comment { color: #64748b; font-style: italic; }
+    .dark .tok-comment { color: #6b7280; }
+    .tok-preproc { color: #c026d3; font-weight: 500; }
+    .dark .tok-preproc { color: #e879f9; }
+    .tok-string { color: #059669; }
+    .dark .tok-string { color: #34d399; }
+    .tok-keyword { color: #2563eb; font-weight: 600; }
+    .dark .tok-keyword { color: #60a5fa; }
+    .tok-std { color: #0d9488; }
+    .dark .tok-std { color: #2dd4bf; }
+    .tok-number { color: #d97706; }
+    .dark .tok-number { color: #fbbf24; }
+    .tok-attr { color: #7c3aed; }
+    .dark .tok-attr { color: #a78bfa; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 transition-colors duration-200">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Mobile menu button + Brand -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="mobile-menu-btn" aria-label="Toggle categories menu" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-mono font-bold text-sm shadow-md shadow-emerald-500/20 group-hover:scale-105 transition">
+            C++
+          </div>
+          <div class="hidden sm:block">
+            <div class="font-bold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-1.5">
+              Modern C++ <span class="text-emerald-600 dark:text-emerald-400">Examples</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">C++17 • C++20 • C++23 Directory</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Live Search -->
+      <div class="flex-1 max-w-xl relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search titles, categories, or features (e.g. ranges, expected, constexpr, span)..."
+          class="w-full pl-10 pr-10 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition"
+        />
+        <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right: Standard Filter Pills (Desktop) + Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="std-filters-desktop" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <!-- Populated by JS -->
+        </div>
+        <button id="theme-toggle" aria-label="Toggle Light/Dark theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Standard Filter Bar -->
+    <div id="std-filters-mobile" class="md:hidden flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto">
+      <!-- Populated by JS -->
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- Main Shell -->
+  <div class="max-w-[1600px] mx-auto flex min-h-[calc(100vh-4rem)]">
+
+    <!-- Left Sticky Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 w-72 shrink-0 h-screen lg:h-[calc(100vh-4rem)] bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+      <div class="lg:hidden flex items-center justify-between px-4 h-16 border-b border-slate-200 dark:border-slate-800">
+        <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">Categories (14)</span>
+        <button id="close-sidebar-btn" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-3 overflow-y-auto flex-1">
+        <div class="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Directory
+        </div>
+        <nav id="category-nav" class="space-y-1">
+          <!-- Populated by JS -->
+        </nav>
+      </div>
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span>Inspired by GFG C++</span>
+        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold" id="total-count-badge">32 Examples</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <!-- Directory Grid View -->
+      <section id="directory-view" class="space-y-6">
+        <!-- Hero / Category Header -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 mb-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="view-badge-text">All 14 Categories</span>
+              </div>
+              <h1 id="view-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Modern C++ Programming Examples
+              </h1>
+              <p id="view-subtitle" class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+                Classic textbook C++ problems rewritten with idiomatic C++17, C++20, and C++23—featuring Ranges, Smart Pointers, Concepts, <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">std::expected</code>, and <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">std::chrono</code>.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center">
+                <div id="visible-count" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">32</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Showing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="examples-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mx-auto mb-3 text-slate-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold">No matching examples found</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try clearing your search query or switching the C++ standard filter to "All".</p>
+          <button id="reset-filters-btn" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- Detail / Reader View -->
+      <section id="detail-view" class="hidden max-w-5xl mx-auto space-y-6">
+        <!-- Top Navigation Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="back-to-list-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Directory
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="prev-example-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 disabled:opacity-40 disabled:pointer-events-none transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+              Prev
+            </button>
+            <button id="next-example-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 disabled:opacity-40 disabled:pointer-events-none transition">
+              Next
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Example Header -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2" id="detail-badges"></div>
+          <h2 id="detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+          <p id="detail-desc" class="text-slate-600 dark:text-slate-400 text-sm sm:text-base"></p>
+        </div>
+
+        <!-- Code Viewer Card -->
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <!-- Tabs & Copy Button -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-100/80 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <button id="tab-modern" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+                Modern C++
+              </button>
+              <button id="tab-legacy" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+                Legacy C++ Comparison
+              </button>
+            </div>
+            <button id="copy-code-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-200 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span id="copy-code-label">Copy Code</span>
+            </button>
+          </div>
+          <!-- Code Area -->
+          <div class="p-4 sm:p-5 overflow-x-auto bg-slate-50/70 dark:bg-[#0b1120]">
+            <pre class="font-mono text-xs sm:text-[13.5px] leading-relaxed"><code id="detail-code"></code></pre>
+          </div>
+        </div>
+
+        <!-- Expected Output Terminal -->
+        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100">
+          <div class="px-4 py-2 bg-slate-950/80 border-b border-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">Expected Output</span>
+          </div>
+          <pre id="detail-output" class="p-4 font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+        </div>
+
+        <!-- Modern Features Breakdown -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold">Modern Features Breakdown</h3>
+          </div>
+          <ul id="detail-breakdown" class="space-y-3 text-sm text-slate-700 dark:text-slate-300"></ul>
+        </div>
+
+        <!-- Interview Takeaway Card -->
+        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/5 p-5 sm:p-6">
+          <div class="flex items-start gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Interview Takeaway</h3>
+              <p id="detail-interview" class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Application Data & Logic -->
+  <script>
+    // =========================================================================
+    // 1. CATEGORIES (All 14 GeeksforGeeks-inspired C++ Categories)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'basic',      name: 'Basic C++ Programs' },
+      { id: 'control',    name: 'Control Flow Programs' },
+      { id: 'patterns',   name: 'Pattern Printing Programs' },
+      { id: 'functions',  name: 'Function & Template Programs' },
+      { id: 'arrays',     name: 'Array & Span Programs' },
+      { id: 'matrix',     name: 'Matrix Programs' },
+      { id: 'pointers',   name: 'Pointers & Memory (Smart Pointers)' },
+      { id: 'strings',    name: 'String & String View Programs' },
+      { id: 'oop',        name: 'Structs, Classes & OOP' },
+      { id: 'stl',        name: 'STL & Ranges Programs' },
+      { id: 'searchsort', name: 'Searching & Sorting Programs' },
+      { id: 'errors',     name: 'Error & Exception Handling' },
+      { id: 'chrono',     name: 'Date & Time (std::chrono)' },
+      { id: 'misc',       name: 'Miscellaneous Programs' },
+    ];
+
+    // =========================================================================
+    // 2. EXAMPLES DATASET (32 Complete Modern C++17/20/23 Examples)
+    // =========================================================================
+    const EXAMPLES = [
+      // -------------------- 1. BASIC --------------------
+      {
+        id: 'basic-swap',
+        category: 'basic',
+        title: 'Swap Two Numbers',
+        standards: ['C++17', 'C++23'],
+        features: ['std::swap', 'Structured Bindings', 'std::print', 'std::pair'],
+        summary: 'Swap values cleanly with std::swap, unpack pairs using structured bindings, and format output with C++23 std::print.',
+        modernCode: `#include <print>
+#include <utility>
+
+int main() {
+    auto [a, b] = std::pair{10, 25};
+    std::println("Before swap: a = {}, b = {}", a, b);
+
+    std::swap(a, b);
+    std::println("After swap:  a = {}, b = {}", a, b);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    int a = 10, b = 25;
+    cout << "Before swap: a = " << a << ", b = " << b << endl;
+
+    int temp = a;
+    a = b;
+    b = temp;
+
+    cout << "After swap:  a = " << a << ", b = " << b << endl;
+    return 0;
+}`,
+        output: `Before swap: a = 10, b = 25
+After swap:  a = 25, b = 10`,
+        breakdown: [
+          { term: 'Structured Bindings (C++17)', desc: 'auto [a, b] = std::pair{10, 25}; unpacks tuple-like objects into named local variables with CTAD (Class Template Argument Deduction).' },
+          { term: 'std::swap (<utility>)', desc: 'Uses move semantics under the hood for complex types, avoiding expensive deep copies.' },
+          { term: 'std::println (C++23)', desc: 'Type-safe, faster, and more readable than iostreams (cout <<) and avoids flushing overhead caused by std::endl.' }
+        ],
+        interview: 'Always prefer std::swap over manual temporary variables—it leverages move semantics automatically and respects custom ADL (Argument-Dependent Lookup) overloads for user-defined types.'
+      },
+      {
+        id: 'basic-temp-ci',
+        category: 'basic',
+        title: 'Fahrenheit to Celsius & Compound Interest',
+        standards: ['C++17', 'C++20'],
+        features: ['constexpr', '[[nodiscard]]', 'std::format', 'User-Defined Literals'],
+        summary: 'Perform compile-time temperature conversion with user-defined literals and compute compound interest with std::format.',
+        modernCode: `#include <cmath>
+#include <format>
+#include <iostream>
+
+// User-defined literal for Fahrenheit
+[[nodiscard]] constexpr double operator""_F(long double f) noexcept {
+    return static_cast<double>((f - 32.0L) * 5.0L / 9.0L);
+}
+
+[[nodiscard]] double compound_interest(double principal, double rate, int years) noexcept {
+    return principal * std::pow(1.0 + rate / 100.0, years) - principal;
+}
+
+int main() {
+    constexpr double boiling_c = 212.0_F;
+    const double ci = compound_interest(10000.0, 5.5, 3);
+
+    std::cout << std::format("212°F in Celsius: {:.2f}°C\\n", boiling_c);
+    std::cout << std::format("Compound Interest: ${:.2f}\\n", ci);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <iomanip>
+#include <cmath>
+using namespace std;
+
+int main() {
+    double f = 212.0;
+    double c = (f - 32.0) * 5.0 / 9.0;
+    double p = 10000.0, r = 5.5, t = 3.0;
+    double ci = p * pow(1 + r / 100, t) - p;
+
+    cout << fixed << setprecision(2);
+    cout << "212°F in Celsius: " << c << "°C\\n";
+    cout << "Compound Interest: $" << ci << "\\n";
+    return 0;
+}`,
+        output: `212°F in Celsius: 100.00°C
+Compound Interest: $1742.41`,
+        breakdown: [
+          { term: 'User-Defined Literals', desc: '212.0_F makes physical units self-documenting and prevents unit-mismatch bugs at compile time.' },
+          { term: 'constexpr & [[nodiscard]]', desc: 'Evaluates boiling_c at compile time with zero runtime cost, while [[nodiscard]] warns if a caller ignores the return value.' },
+          { term: 'std::format (C++20)', desc: 'Replaces stateful iomanipulators (std::fixed, std::setprecision) with clean, Python-style format specifiers.' }
+        ],
+        interview: 'Mention that std::format avoids mutating global stream state (unlike std::setprecision), making formatting thread-safe and less error-prone.'
+      },
+
+      // -------------------- 2. CONTROL FLOW --------------------
+      {
+        id: 'control-primes',
+        category: 'control',
+        title: 'Primes in a Given Range',
+        standards: ['C++20'],
+        features: ['std::views::iota', 'std::views::filter', 'constexpr', 'noexcept'],
+        summary: 'Generate primes in [l, r] using a lazy C++20 ranges pipeline and an overflow-safe O(sqrt(n)) primality check.',
+        modernCode: `#include <iostream>
+#include <ranges>
+#include <vector>
+
+[[nodiscard]] constexpr bool is_prime(int n) noexcept {
+    if (n <= 1) return false;
+    if (n == 2) return true;
+    if (n % 2 == 0) return false;
+    for (int i = 3; i <= n / i; i += 2) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+
+[[nodiscard]] std::vector<int> find_primes(int l, int r) {
+    if (l > r) return {};
+    auto view = std::views::iota(l, r + 1) | std::views::filter(is_prime);
+    return {view.begin(), view.end()};
+}
+
+int main() {
+    for (const int p : find_primes(10, 30)) {
+        std::cout << p << ' ';
+    }
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <stdio.h>
+#include <stdbool.h>
+
+bool isPrime(int n) {
+    if (n <= 1) return false;
+    for (int i = 2; i < n; i++) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+
+int main() {
+    for (int i = 10; i <= 30; i++) {
+        if (isPrime(i)) printf("%d ", i);
+    }
+    return 0;
+}`,
+        output: `11 13 17 19 23 29`,
+        breakdown: [
+          { term: 'std::views::iota & filter (C++20)', desc: 'Creates a lazy range of integers [l, r] filtered by is_prime without allocating intermediate arrays.' },
+          { term: 'i <= n / i Optimization', desc: 'Reduces complexity from O(n) to O(sqrt(n)) while avoiding signed integer overflow that i * i <= n can trigger near INT_MAX.' },
+          { term: 'Separation of Concerns', desc: 'Returning std::vector<int> instead of printing inside the algorithm makes the function unit-testable and reusable.' }
+        ],
+        interview: 'Highlight both the algorithmic upgrade (O(sqrt(n)) + overflow safety) and how C++20 views separate data generation from consumption.'
+      },
+      {
+        id: 'control-gcd-lcm',
+        category: 'control',
+        title: 'GCD & LCM of Two Numbers',
+        standards: ['C++17'],
+        features: ['std::gcd', 'std::lcm', 'constexpr', '<numeric>'],
+        summary: 'Compute Greatest Common Divisor and Least Common Multiple at compile time using standard <numeric> utilities.',
+        modernCode: `#include <iostream>
+#include <numeric>
+
+int main() {
+    constexpr int a = 36;
+    constexpr int b = 60;
+
+    constexpr int g = std::gcd(a, b);
+    constexpr int l = std::lcm(a, b);
+
+    std::cout << "GCD(" << a << ", " << b << ") = " << g << '\\n';
+    std::cout << "LCM(" << a << ", " << b << ") = " << l << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int gcd(int a, int b) {
+    while (b != 0) {
+        int t = b;
+        b = a % b;
+        a = t;
+    }
+    return a;
+}
+
+int main() {
+    int a = 36, b = 60;
+    int g = gcd(a, b);
+    int l = (a * b) / g; // Risk of overflow!
+    cout << "GCD = " << g << "\\nLCM = " << l << "\\n";
+    return 0;
+}`,
+        output: `GCD(36, 60) = 12
+LCM(36, 60) = 180`,
+        breakdown: [
+          { term: 'std::gcd & std::lcm (C++17)', desc: 'Standard library implementations handle negative numbers, zero edge cases, and divide before multiplying to prevent overflow in LCM.' },
+          { term: 'constexpr Evaluation', desc: 'Both functions are constexpr, allowing the compiler to fold results directly into constants.' }
+        ],
+        interview: 'Knowing standard <numeric> algorithms like std::gcd, std::lcm, and std::midpoint prevents reinventing bug-prone math helpers.'
+      },
+      {
+        id: 'control-fibonacci',
+        category: 'control',
+        title: 'Nth Fibonacci Number',
+        standards: ['C++20'],
+        features: ['consteval', 'std::exchange', 'constexpr', 'O(1) Space'],
+        summary: 'Compute Fibonacci numbers iteratively in O(1) space using std::exchange and force compile-time evaluation with consteval.',
+        modernCode: `#include <cstdint>
+#include <iostream>
+#include <utility>
+
+[[nodiscard]] consteval std::uint64_t fib_compile_time(int n) noexcept {
+    std::uint64_t a = 0, b = 1;
+    for (int i = 0; i < n; ++i) {
+        a = std::exchange(b, a + b);
+    }
+    return a;
+}
+
+int main() {
+    constexpr auto f10 = fib_compile_time(10);
+    constexpr auto f50 = fib_compile_time(50);
+
+    std::cout << "Fib(10) = " << f10 << '\\n';
+    std::cout << "Fib(50) = " << f50 << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+long long fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2); // Exponential O(2^n)!
+}
+
+int main() {
+    cout << "Fib(10) = " << fib(10) << endl;
+    return 0;
+}`,
+        output: `Fib(10) = 55
+Fib(50) = 12586269025`,
+        breakdown: [
+          { term: 'std::exchange (C++14)', desc: 'Replaces b with a + b and returns the old value of b in one expressive, bug-free statement.' },
+          { term: 'consteval (C++20)', desc: 'Guarantees the function is evaluated strictly at compile time (immediate function), failing compilation if called with runtime-only values.' }
+        ],
+        interview: 'Explain the difference between constexpr (can run at compile time or runtime) and consteval (must run at compile time).'
+      },
+
+      // -------------------- 3. PATTERNS --------------------
+      {
+        id: 'pattern-pyramid',
+        category: 'patterns',
+        title: 'Full Pyramid Pattern',
+        standards: ['C++20'],
+        features: ['std::format', 'std::views::iota', 'std::string fill constructor'],
+        summary: 'Render a centered pyramid using std::format dynamic width alignment instead of nested space-printing loops.',
+        modernCode: `#include <format>
+#include <iostream>
+#include <ranges>
+#include <string>
+
+void print_full_pyramid(int rows) {
+    const int width = 2 * rows - 1;
+    for (int i : std::views::iota(1, rows + 1)) {
+        const std::string stars(2 * i - 1, '*');
+        std::cout << std::format("{:^{}}\\n", stars, width);
+    }
+}
+
+int main() {
+    print_full_pyramid(5);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    int rows = 5;
+    for (int i = 1; i <= rows; ++i) {
+        for (int s = 1; s <= rows - i; ++s) cout << " ";
+        for (int k = 1; k <= 2 * i - 1; ++k) cout << "*";
+        cout << "\\n";
+    }
+    return 0;
+}`,
+        output: `    *    
+   ***   
+  *****  
+ ******* 
+*********`,
+        breakdown: [
+          { term: 'std::format Center Alignment', desc: '"{:^{}}" dynamically centers the string within the specified width without manual space loops.' },
+          { term: 'std::string(count, char)', desc: 'Constructs a repeated-character string directly in one allocation.' }
+        ],
+        interview: 'Clean, declarative formatting eliminates off-by-one loop bugs that frequently happen in nested whitespace loops.'
+      },
+      {
+        id: 'pattern-half-pyramid',
+        category: 'patterns',
+        title: 'Right Half & Inverted Pyramid',
+        standards: ['C++20', 'C++23'],
+        features: ['std::views::iota', 'std::views::reverse', 'std::println'],
+        summary: 'Compose std::views::iota and std::views::reverse to print ascending and inverted pyramids with zero index arithmetic.',
+        modernCode: `#include <print>
+#include <ranges>
+#include <string>
+
+int main() {
+    constexpr int rows = 4;
+
+    std::println("Right Half Pyramid:");
+    for (int i : std::views::iota(1, rows + 1)) {
+        std::println("{}", std::string(i, '*'));
+    }
+
+    std::println("\\nInverted Pyramid:");
+    for (int i : std::views::iota(1, rows + 1) | std::views::reverse) {
+        std::println("{}", std::string(i, '*'));
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    int rows = 4;
+    for (int i = 1; i <= rows; i++) {
+        for (int j = 1; j <= i; j++) cout << "*";
+        cout << endl;
+    }
+    for (int i = rows; i >= 1; i--) {
+        for (int j = 1; j <= i; j++) cout << "*";
+        cout << endl;
+    }
+    return 0;
+}`,
+        output: `Right Half Pyramid:
+*
+**
+***
+****
+
+Inverted Pyramid:
+****
+***
+**
+*`,
+        breakdown: [
+          { term: 'std::views::reverse (C++20)', desc: 'Reverses any bidirectional range lazily without mutating or copying data.' },
+          { term: 'Pipe Composition (|)', desc: 'Chaining iota | reverse reads left-to-right and avoids unsigned underflow bugs common in reverse for-loops (e.g., size_t i >= 0).' }
+        ],
+        interview: 'Using std::views::reverse avoids one of the most notorious C++ bugs: infinite loops when decrementing an unsigned loop counter past 0.'
+      },
+
+      // -------------------- 4. FUNCTIONS & TEMPLATES --------------------
+      {
+        id: 'func-fold-concepts',
+        category: 'functions',
+        title: 'Variadic Sum with Fold Expressions & Concepts',
+        standards: ['C++17', 'C++20'],
+        features: ['Fold Expressions', 'Concepts', 'requires', 'constexpr'],
+        summary: 'Sum an arbitrary number of numeric arguments at compile time, constrained safely with C++20 concepts.',
+        modernCode: `#include <concepts>
+#include <iostream>
+#include <type_traits>
+
+template <typename T>
+concept Arithmetic = std::integral<T> || std::floating_point<T>;
+
+template <Arithmetic... Args>
+[[nodiscard]] constexpr auto sum_all(Args... args) noexcept {
+    return (args + ... + 0); // Binary right fold (handles 0 args safely)
+}
+
+int main() {
+    constexpr auto total = sum_all(10, 20, 30, 4.5);
+    constexpr auto empty = sum_all();
+
+    std::cout << "Total: " << total << '\\n';
+    std::cout << "Empty: " << empty << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+// Pre-C++17 required recursive template overloads
+double sum_all() { return 0; }
+
+template <typename T, typename... Args>
+double sum_all(T first, Args... rest) {
+    return first + sum_all(rest...);
+}
+
+int main() {
+    cout << "Total: " << sum_all(10, 20, 30, 4.5) << endl;
+    return 0;
+}`,
+        output: `Total: 64.5
+Empty: 0`,
+        breakdown: [
+          { term: 'Fold Expressions (C++17)', desc: '(args + ... + 0) expands the parameter pack in a single expression without recursive template instantiations.' },
+          { term: 'C++20 Concepts', desc: 'Arithmetic constrains the template so passing a std::string produces a crisp, readable compiler error instead of pages of SFINAE noise.' }
+        ],
+        interview: 'Concepts replace SFINAE (std::enable_if) with readable, composable constraints that dramatically improve template error messages and compile times.'
+      },
+      {
+        id: 'func-reverse-string',
+        category: 'functions',
+        title: 'Reverse String with string_view & Ranges',
+        standards: ['C++17', 'C++20'],
+        features: ['std::string_view', 'std::ranges::reverse', '[[nodiscard]]'],
+        summary: 'Accept read-only string input without unnecessary copies using std::string_view and reverse cleanly with std::ranges::reverse.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <string>
+#include <string_view>
+
+[[nodiscard]] std::string reversed_copy(std::string_view sv) {
+    std::string result{sv};
+    std::ranges::reverse(result);
+    return result;
+}
+
+int main() {
+    std::cout << reversed_copy("Modern C++20") << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <string>
+using namespace std;
+
+void reverseRec(string& s, int l, int r) {
+    if (l >= r) return;
+    swap(s[l], s[r]);
+    reverseRec(s, l + 1, r - 1);
+}
+
+int main() {
+    string s = "Modern C++20";
+    reverseRec(s, 0, s.size() - 1);
+    cout << s << endl;
+    return 0;
+}`,
+        output: `02++C nredoM`,
+        breakdown: [
+          { term: 'std::string_view (C++17)', desc: 'Accepts const char*, std::string, or substrings with zero heap allocation on the caller side.' },
+          { term: 'std::ranges::reverse (C++20)', desc: 'Operates directly on the container without needing verbose .begin(), .end() iterator pairs.' }
+        ],
+        interview: 'Prefer std::string_view for non-owning, read-only string parameters, and avoid recursion for linear string operations to prevent stack overflow on large inputs.'
+      },
+
+      // -------------------- 5. ARRAYS & SPANS --------------------
+      {
+        id: 'array-minmax-avg',
+        category: 'arrays',
+        title: 'Array Max, Min & Average',
+        standards: ['C++20'],
+        features: ['std::array', 'std::span', 'std::ranges::minmax_element', 'std::accumulate'],
+        summary: 'Process any contiguous array or vector uniformly using std::span and compute min, max, and average in a single pass.',
+        modernCode: `#include <algorithm>
+#include <array>
+#include <iostream>
+#include <numeric>
+#include <span>
+
+void analyze(std::span<const int> data) {
+    if (data.empty()) return;
+
+    const auto [min_it, max_it] = std::ranges::minmax_element(data);
+    const double avg = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
+
+    std::cout << "Min: " << *min_it
+              << ", Max: " << *max_it
+              << ", Avg: " << avg << '\\n';
+}
+
+int main() {
+    constexpr std::array nums{12, 45, 7, 89, 23};
+    analyze(nums);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+void analyze(const int arr[], int n) {
+    int mn = arr[0], mx = arr[0], sum = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i] < mn) mn = arr[i];
+        if (arr[i] > mx) mx = arr[i];
+        sum += arr[i];
+    }
+    cout << "Min: " << mn << ", Max: " << mx << ", Avg: " << (double)sum / n << endl;
+}
+
+int main() {
+    int nums[] = {12, 45, 7, 89, 23};
+    analyze(nums, 5);
+    return 0;
+}`,
+        output: `Min: 7, Max: 89, Avg: 35.2`,
+        breakdown: [
+          { term: 'std::span (C++20)', desc: 'A non-owning view over contiguous memory (pointer + size). Works seamlessly with C-arrays, std::array, and std::vector without pointer decay.' },
+          { term: 'std::ranges::minmax_element', desc: 'Finds both min and max in at most 1.5N comparisons and returns a structured-binding-friendly pair.' }
+        ],
+        interview: 'std::span eliminates the classic C bug of passing mismatched (pointer, size) pairs to functions.'
+      },
+      {
+        id: 'array-equal',
+        category: 'arrays',
+        title: 'Array Equality Check',
+        standards: ['C++20'],
+        features: ['std::ranges::equal', 'std::span', 'std::array'],
+        summary: 'Compare two contiguous sequences of any container type safely with std::ranges::equal and std::span.',
+        modernCode: `#include <algorithm>
+#include <array>
+#include <iostream>
+#include <span>
+#include <vector>
+
+[[nodiscard]] bool are_equal(std::span<const int> a, std::span<const int> b) noexcept {
+    return std::ranges::equal(a, b);
+}
+
+int main() {
+    constexpr std::array a{1, 2, 3, 4};
+    const std::vector b{1, 2, 3, 4};
+
+    std::cout << std::boolalpha << "Equal? " << are_equal(a, b) << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+bool areEqual(int a[], int n, int b[], int m) {
+    if (n != m) return false;
+    for (int i = 0; i < n; i++) {
+        if (a[i] != b[i]) return false;
+    }
+    return true;
+}
+
+int main() {
+    int a[] = {1, 2, 3, 4}, b[] = {1, 2, 3, 4};
+    cout << (areEqual(a, 4, b, 4) ? "true" : "false") << endl;
+    return 0;
+}`,
+        output: `Equal? true`,
+        breakdown: [
+          { term: 'std::ranges::equal (C++20)', desc: 'Automatically checks sizes first for sized ranges and can optimize down to memcmp for trivially copyable types.' },
+          { term: 'Container-Agnostic API', desc: 'Because are_equal takes std::span, it compares a std::array directly against a std::vector with zero overhead.' }
+        ],
+        interview: 'Calling std::ranges::equal is both safer (checks both bounds) and often faster than hand-written loops due to compiler/library vectorization.'
+      },
+
+      // -------------------- 6. MATRIX --------------------
+      {
+        id: 'matrix-transpose',
+        category: 'matrix',
+        title: 'Matrix Transpose',
+        standards: ['C++20'],
+        features: ['std::array', 'std::views::iota', 'constexpr'],
+        summary: 'Transpose a fixed-size 2D matrix cleanly at compile time using nested std::array and std::views::iota.',
+        modernCode: `#include <array>
+#include <iostream>
+#include <ranges>
+
+template <std::size_t R, std::size_t C>
+using Matrix = std::array<std::array<int, C>, R>;
+
+template <std::size_t R, std::size_t C>
+[[nodiscard]] constexpr Matrix<C, R> transpose(const Matrix<R, C>& m) noexcept {
+    Matrix<C, R> result{};
+    for (auto r : std::views::iota(0uz, R)) {
+        for (auto c : std::views::iota(0uz, C)) {
+            result[c][r] = m[r][c];
+        }
+    }
+    return result;
+}
+
+int main() {
+    constexpr Matrix<2, 3> mat{{ {1, 2, 3}, {4, 5, 6} }};
+    constexpr auto t = transpose(mat);
+
+    for (const auto& row : t) {
+        for (int val : row) std::cout << val << ' ';
+        std::cout << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    int mat[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    int t[3][2];
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 3; j++)
+            t[j][i] = mat[i][j];
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 2; j++) cout << t[i][j] << " ";
+        cout << "\\n";
+    }
+    return 0;
+}`,
+        output: `1 4 
+2 5 
+3 6`,
+        breakdown: [
+          { term: 'Type Alias Template', desc: 'Matrix<R, C> encapsulates dimensions in the type system so mismatched dimensions are caught at compile time.' },
+          { term: 'uz Literal Suffix (C++23)', desc: '0uz creates a std::size_t literal directly, avoiding signed/unsigned comparison warnings.' }
+        ],
+        interview: 'In performance-critical code, mention that flat 1D std::vector + C++23 std::mdspan provides better cache locality than vector<vector<T>>.'
+      },
+      {
+        id: 'matrix-rotate',
+        category: 'matrix',
+        title: 'Rotate Matrix 90 Degrees In-Place',
+        standards: ['C++20'],
+        features: ['std::ranges::reverse', 'std::swap', 'In-Place Algorithm'],
+        summary: 'Rotate an N×N matrix 90° clockwise in-place by transposing and reversing each row with std::ranges::reverse.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+void rotate_90_cw(std::vector<std::vector<int>>& m) {
+    const std::size_t n = m.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = i + 1; j < n; ++j) {
+            std::swap(m[i][j], m[j][i]);
+        }
+    }
+    for (auto& row : m) {
+        std::ranges::reverse(row);
+    }
+}
+
+int main() {
+    std::vector<std::vector<int>> mat{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    rotate_90_cw(mat);
+
+    for (const auto& row : mat) {
+        for (int v : row) std::cout << v << ' ';
+        std::cout << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n = 3;
+    int m[3][3] = {{1,2,3},{4,5,6},{7,8,9}};
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {
+            int tmp = m[i][j]; m[i][j] = m[j][i]; m[j][i] = tmp;
+        }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n / 2; j++) {
+            int tmp = m[i][j]; m[i][j] = m[i][n-1-j]; m[i][n-1-j] = tmp;
+        }
+    return 0;
+}`,
+        output: `7 4 1 
+8 5 2 
+9 6 3`,
+        breakdown: [
+          { term: 'std::ranges::reverse', desc: 'Replaces the error-prone manual inner swap loop (j < n / 2) with a clear, intent-revealing algorithm.' },
+          { term: 'O(1) Extra Space', desc: 'Performs the rotation completely in-place without allocating a second matrix.' }
+        ],
+        interview: 'Decomposing 90° rotation into Transpose + Row Reverse is a classic interview pattern that is much less bug-prone than 4-way index rotation.'
+      },
+
+      // -------------------- 7. POINTERS & MEMORY --------------------
+      {
+        id: 'ptr-smart',
+        category: 'pointers',
+        title: 'Smart Pointers & RAII Ownership',
+        standards: ['C++17', 'C++20'],
+        features: ['std::unique_ptr', 'std::make_unique', 'std::shared_ptr', 'RAII'],
+        summary: 'Replace raw new/delete with std::unique_ptr for exclusive ownership and std::shared_ptr for shared ownership.',
+        modernCode: `#include <iostream>
+#include <memory>
+#include <string>
+
+struct Resource {
+    std::string name;
+    explicit Resource(std::string n) : name(std::move(n)) {
+        std::cout << "Acquired: " << name << '\\n';
+    }
+    ~Resource() {
+        std::cout << "Released: " << name << '\\n';
+    }
+};
+
+int main() {
+    // Exclusive ownership (zero overhead over raw pointer)
+    auto db = std::make_unique<Resource>("DatabaseConn");
+
+    // Shared ownership (reference counted)
+    auto cache1 = std::make_shared<Resource>("SharedCache");
+    auto cache2 = cache1;
+    std::cout << "Cache ref count: " << cache1.use_count() << '\\n';
+    return 0; // Automatic, exception-safe cleanup!
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+struct Resource {
+    string name;
+    Resource(string n) : name(n) { cout << "Acquired: " << name << endl; }
+    ~Resource() { cout << "Released: " << name << endl; }
+};
+
+int main() {
+    Resource* db = new Resource("DatabaseConn");
+    // If an exception is thrown here, db leaks!
+    delete db;
+    return 0;
+}`,
+        output: `Acquired: DatabaseConn
+Acquired: SharedCache
+Cache ref count: 2
+Released: SharedCache
+Released: DatabaseConn`,
+        breakdown: [
+          { term: 'std::make_unique (C++14)', desc: 'Guarantees exception safety and eliminates naked new/delete from application code.' },
+          { term: 'std::make_shared', desc: 'Allocates the object and its control block in a single heap allocation for better cache locality.' },
+          { term: 'RAII (Resource Acquisition Is Initialization)', desc: 'Destructors run deterministically in reverse order of construction when leaving scope.' }
+        ],
+        interview: 'Rule of thumb in modern C++: default to stack allocation; if heap is needed, use std::unique_ptr; only reach for std::shared_ptr when ownership is genuinely shared.'
+      },
+      {
+        id: 'ptr-pimpl',
+        category: 'pointers',
+        title: 'Opaque Pointer / PIMPL Idiom',
+        standards: ['C++17', 'C++20'],
+        features: ['std::unique_ptr', 'PIMPL', 'ABI Stability', 'Move Semantics'],
+        summary: 'Hide private implementation details behind a std::unique_ptr<Impl> to reduce compile-time dependencies and preserve ABI stability.',
+        modernCode: `#include <iostream>
+#include <memory>
+#include <string>
+
+class Widget {
+public:
+    explicit Widget(std::string title);
+    ~Widget(); // Defined where Impl is complete
+    Widget(Widget&&) noexcept;
+    Widget& operator=(Widget&&) noexcept;
+
+    void render() const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> pimpl_;
+};
+
+// --- Typically in widget.cpp ---
+struct Widget::Impl {
+    std::string title;
+};
+
+Widget::Widget(std::string title) : pimpl_(std::make_unique<Impl>(std::move(title))) {}
+Widget::~Widget() = default;
+Widget::Widget(Widget&&) noexcept = default;
+Widget& Widget::operator=(Widget&&) noexcept = default;
+void Widget::render() const { std::cout << "Rendering: " << pimpl_->title << '\\n'; }
+
+int main() {
+    Widget w{"Dashboard"};
+    w.render();
+    return 0;
+}`,
+        legacyCode: `// Legacy C-style opaque pointer required manual malloc/free
+struct WidgetImpl;
+struct Widget {
+    WidgetImpl* pimpl;
+};
+// Caller had to remember destroy_widget(w) or leak memory.`,
+        output: `Rendering: Dashboard`,
+        breakdown: [
+          { term: 'Out-of-Line Destructor', desc: 'std::unique_ptr<Impl> requires Impl to be a complete type when deleted, so ~Widget() = default must be defined in the .cpp file.' },
+          { term: 'Compilation Firewall', desc: 'Changing private fields inside Widget::Impl does not force recompilation of callers including widget.h.' }
+        ],
+        interview: 'A classic senior C++ interview question: "Why does std::unique_ptr<Impl> fail to compile if you don’t declare ~Widget() in the header and default it in the .cpp?"'
+      },
+      {
+        id: 'ptr-callbacks',
+        category: 'pointers',
+        title: 'Callbacks with std::invocable & Lambdas',
+        standards: ['C++20'],
+        features: ['std::invocable', 'Lambdas', 'Templates', 'Zero Overhead'],
+        summary: 'Replace raw C function pointers with zero-overhead templated callbacks constrained by C++20 std::invocable.',
+        modernCode: `#include <concepts>
+#include <iostream>
+#include <vector>
+
+template <std::invocable<int> Callback>
+void process_items(const std::vector<int>& items, Callback&& on_item) {
+    for (int x : items) {
+        on_item(x);
+    }
+}
+
+int main() {
+    int multiplier = 3;
+    std::vector<int> nums{2, 4, 6};
+
+    process_items(nums, [multiplier](int x) {
+        std::cout << x * multiplier << ' ';
+    });
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+// Raw function pointer cannot capture local state (like multiplier)
+void process(const int* arr, int n, void (*cb)(int)) {
+    for (int i = 0; i < n; ++i) cb(arr[i]);
+}
+
+void print_triple(int x) { cout << x * 3 << " "; }
+
+int main() {
+    int nums[] = {2, 4, 6};
+    process(nums, 3, print_triple);
+    return 0;
+}`,
+        output: `6 12 18`,
+        breakdown: [
+          { term: 'std::invocable<int> (C++20)', desc: 'Constrains the template parameter to any callable (lambda, functor, function pointer) accepting an int.' },
+          { term: 'Inlining & Zero Overhead', desc: 'Unlike std::function (which may heap-allocate for large captures), a templated callable can be fully inlined by the compiler.' }
+        ],
+        interview: 'Know when to use a templated std::invocable (hot paths, zero overhead) vs std::function (storing heterogeneous callbacks in a container).'
+      },
+
+      // -------------------- 8. STRINGS --------------------
+      {
+        id: 'str-palindrome',
+        category: 'strings',
+        title: 'Zero-Allocation Palindrome Check',
+        standards: ['C++20'],
+        features: ['std::string_view', 'std::views::reverse', 'std::ranges::equal'],
+        summary: 'Check if a string is a palindrome with zero heap allocations by comparing a std::string_view with its reversed view.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+[[nodiscard]] constexpr bool is_palindrome(std::string_view sv) noexcept {
+    return std::ranges::equal(sv, sv | std::views::reverse);
+}
+
+int main() {
+    static_assert(is_palindrome("racecar"));
+    std::cout << std::boolalpha
+              << "level: " << is_palindrome("level") << '\\n'
+              << "modern: " << is_palindrome("modern") << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+bool isPalindrome(string s) {
+    string rev = s; // Unnecessary heap allocation + copy!
+    reverse(rev.begin(), rev.end());
+    return s == rev;
+}
+
+int main() {
+    cout << isPalindrome("level") << endl;
+    return 0;
+}`,
+        output: `level: true
+modern: false`,
+        breakdown: [
+          { term: 'Zero Allocations', desc: 'std::string_view and std::views::reverse are both lightweight non-owning views—no string copy is ever created.' },
+          { term: 'static_assert Verification', desc: 'Because the entire pipeline is constexpr, we can unit-test it directly at compile time.' }
+        ],
+        interview: 'Demonstrating zero-allocation string processing with std::string_view + ranges is a strong signal of modern C++ fluency.'
+      },
+      {
+        id: 'str-split-case',
+        category: 'strings',
+        title: 'Split String & Uppercase Conversion',
+        standards: ['C++20'],
+        features: ['std::views::split', 'std::string_view', 'std::ranges::transform'],
+        summary: 'Tokenize a CSV string lazily using std::views::split without allocating a vector of substrings.',
+        modernCode: `#include <algorithm>
+#include <cctype>
+#include <iostream>
+#include <ranges>
+#include <string>
+#include <string_view>
+
+int main() {
+    constexpr std::string_view csv = "cpp17,cpp20,cpp23";
+
+    for (auto&& part : csv | std::views::split(',')) {
+        std::string token(part.begin(), part.end());
+        std::ranges::transform(token, token.begin(), [](unsigned char c) {
+            return static_cast<char>(std::toupper(c));
+        });
+        std::cout << '[' << token << "] ";
+    }
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    string csv = "cpp17,cpp20,cpp23";
+    stringstream ss(csv);
+    string token;
+    while (getline(ss, token, ',')) {
+        for (size_t i = 0; i < token.size(); ++i)
+            token[i] = toupper(token[i]); // UB if char is negative!
+        cout << "[" << token << "] ";
+    }
+    return 0;
+}`,
+        output: `[CPP17] [CPP20] [CPP23]`,
+        breakdown: [
+          { term: 'std::views::split (C++20)', desc: 'Splits a string lazily on a delimiter without creating a std::stringstream.' },
+          { term: 'unsigned char Cast for std::toupper', desc: 'Passing a signed char with a negative value to std::toupper is Undefined Behavior in C++; casting to unsigned char prevents it.' }
+        ],
+        interview: 'Catching the unsigned char cast for <cctype> functions (toupper, isalpha) is a famous detail that impresses C++ interviewers.'
+      },
+
+      // -------------------- 9. STRUCTS, CLASSES & OOP --------------------
+      {
+        id: 'oop-student-sort',
+        category: 'oop',
+        title: 'Student Struct & Projection Sorting',
+        standards: ['C++20'],
+        features: ['Designated Initializers', 'Spaceship Operator <=>', 'std::ranges::sort Projections'],
+        summary: 'Initialize structs clearly with C++20 designated initializers, generate comparisons with <=>, and sort by member projection.',
+        modernCode: `#include <algorithm>
+#include <compare>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Student {
+    std::string name;
+    double gpa;
+    auto operator<=>(const Student&) const = default;
+};
+
+int main() {
+    std::vector<Student> students{
+        {.name = "Aarav", .gpa = 3.7},
+        {.name = "Meera", .gpa = 3.95},
+        {.name = "Kabir", .gpa = 3.8}
+    };
+
+    // Sort descending by GPA using a C++20 projection (&Student::gpa)
+    std::ranges::sort(students, std::ranges::greater{}, &Student::gpa);
+
+    for (const auto& [name, gpa] : students) {
+        std::cout << name << ": " << gpa << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Student {
+    string name;
+    double gpa;
+};
+
+bool cmp(const Student& a, const Student& b) {
+    return a.gpa > b.gpa;
+}
+
+int main() {
+    vector<Student> s = {{"Aarav", 3.7}, {"Meera", 3.95}, {"Kabir", 3.8}};
+    sort(s.begin(), s.end(), cmp);
+    for (size_t i = 0; i < s.size(); ++i)
+        cout << s[i].name << ": " << s[i].gpa << endl;
+    return 0;
+}`,
+        output: `Meera: 3.95
+Kabir: 3.8
+Aarav: 3.7`,
+        breakdown: [
+          { term: 'Designated Initializers (C++20)', desc: '{.name = "Aarav", .gpa = 3.7} makes aggregate initialization self-documenting and safe against field reordering.' },
+          { term: 'Defaulted Spaceship Operator (<=>)', desc: 'Auto-generates all six relational operators (==, !=, <, <=, >, >=) in a single line.' },
+          { term: 'Range Projections', desc: 'Passing &Student::gpa to std::ranges::sort removes the need to write a custom comparator lambda.' }
+        ],
+        interview: 'Projections in C++20 ranges drastically reduce boilerplate when sorting or searching structs by a specific field.'
+      },
+      {
+        id: 'oop-singleton',
+        category: 'oop',
+        title: 'Thread-Safe Meyers’ Singleton',
+        standards: ['C++17', 'C++20'],
+        features: ['Magic Statics', 'Deleted Copy/Move', 'Thread Safety'],
+        summary: 'Implement a lazily initialized, thread-safe Singleton using C++11+ guaranteed thread-safe function-local statics.',
+        modernCode: `#include <iostream>
+#include <string_view>
+
+class Logger {
+public:
+    static Logger& instance() noexcept {
+        static Logger inst; // Guaranteed thread-safe initialization since C++11
+        return inst;
+    }
+
+    Logger(const Logger&) = delete;
+    Logger& operator=(const Logger&) = delete;
+    Logger(Logger&&) = delete;
+    Logger& operator=(Logger&&) = delete;
+
+    void log(std::string_view msg) const {
+        std::cout << "[LOG] " << msg << '\\n';
+    }
+
+private:
+    Logger() = default;
+};
+
+int main() {
+    Logger::instance().log("Service started");
+    Logger::instance().log("Listening on port 8080");
+    return 0;
+}`,
+        legacyCode: `// Pre-C++11 required manual double-checked locking with mutexes
+// and raw pointers that often leaked at program exit.
+class Logger {
+    static Logger* inst;
+    Logger() {}
+public:
+    static Logger* getInstance() {
+        if (!inst) inst = new Logger(); // Not thread-safe!
+        return inst;
+    }
+};`,
+        output: `[LOG] Service started
+[LOG] Listening on port 8080`,
+        breakdown: [
+          { term: 'Magic Statics', desc: 'The C++ standard guarantees that initialization of a function-local static variable is thread-safe, eliminating manual mutexes.' },
+          { term: '= delete Special Members', desc: 'Explicitly deleting copy and move operations enforces the single-instance invariant at compile time.' }
+        ],
+        interview: 'Also mention the trade-off: Singletons introduce global state and make unit testing harder; prefer dependency injection where possible.'
+      },
+      {
+        id: 'oop-complex',
+        category: 'oop',
+        title: 'Complex Number Operator Overloading',
+        standards: ['C++20'],
+        features: ['constexpr', 'operator+', 'Defaulted operator==', 'std::format'],
+        summary: 'Design a value-type Complex class with constexpr arithmetic, defaulted equality, and clean formatting.',
+        modernCode: `#include <format>
+#include <iostream>
+
+struct Complex {
+    double real{};
+    double imag{};
+
+    [[nodiscard]] constexpr Complex operator+(const Complex& rhs) const noexcept {
+        return {real + rhs.real, imag + rhs.imag};
+    }
+
+    [[nodiscard]] constexpr bool operator==(const Complex&) const noexcept = default;
+};
+
+int main() {
+    constexpr Complex c1{3.0, 4.0};
+    constexpr Complex c2{1.5, -2.0};
+    constexpr Complex sum = c1 + c2;
+
+    std::cout << std::format("Sum = {:.1f} + {:.1f}i\\n", sum.real, sum.imag);
+    std::cout << std::boolalpha << "Equal? " << (c1 == c2) << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+class Complex {
+    double r, i;
+public:
+    Complex(double r = 0, double i = 0) : r(r), i(i) {}
+    Complex operator+(const Complex& o) const { return Complex(r + o.r, i + o.i); }
+    bool operator==(const Complex& o) const { return r == o.r && i == o.i; }
+    void print() const { cout << r << " + " << i << "i\\n"; }
+};`,
+        output: `Sum = 4.5 + 2.0i
+Equal? false`,
+        breakdown: [
+          { term: 'Defaulted operator== (C++20)', desc: 'Automatically generates both == and != by comparing members in declaration order.' },
+          { term: 'constexpr Value Types', desc: 'Marking constructors and operators constexpr allows full compile-time math.' }
+        ],
+        interview: 'In C++20, defining operator== automatically synthesizes operator!=, cutting boilerplate in half.'
+      },
+
+      // -------------------- 10. STL & RANGES --------------------
+      {
+        id: 'stl-vec-to-map',
+        category: 'stl',
+        title: 'Convert Vector of Pairs to Map',
+        standards: ['C++23'],
+        features: ['std::ranges::to', 'Structured Bindings', 'std::map'],
+        summary: 'Materialize a std::map directly from a range of key-value pairs using C++23 std::ranges::to.',
+        modernCode: `#include <iostream>
+#include <map>
+#include <ranges>
+#include <string>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::pair<int, std::string>> entries{
+        {3, "C++23"}, {1, "C++17"}, {2, "C++20"}
+    };
+
+    auto version_map = entries | std::ranges::to<std::map>();
+
+    for (const auto& [id, name] : version_map) {
+        std::cout << id << " -> " << name << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <map>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<pair<int, string>> entries = {{3, "C++23"}, {1, "C++17"}, {2, "C++20"}};
+    map<int, string> version_map;
+    for (size_t i = 0; i < entries.size(); ++i) {
+        version_map.insert(entries[i]);
+    }
+    for (map<int, string>::iterator it = version_map.begin(); it != version_map.end(); ++it) {
+        cout << it->first << " -> " << it->second << endl;
+    }
+    return 0;
+}`,
+        output: `1 -> C++17
+2 -> C++20
+3 -> C++23`,
+        breakdown: [
+          { term: 'std::ranges::to (C++23)', desc: 'Cleanly converts any range or view pipeline into a concrete STL container at the end of a pipe.' },
+          { term: 'Structured Bindings', desc: 'for (const auto& [id, name] : version_map) eliminates cryptic it->first / it->second syntax.' }
+        ],
+        interview: 'Always use const auto& [k, v] (by reference) when iterating over maps to avoid copying std::string values on every iteration.'
+      },
+      {
+        id: 'stl-pipeline',
+        category: 'stl',
+        title: 'Lazy Transform & Filter Pipeline',
+        standards: ['C++20'],
+        features: ['std::views::filter', 'std::views::transform', 'Lazy Evaluation'],
+        summary: 'Filter even numbers and square them in a single lazy pass without allocating intermediate vectors.',
+        modernCode: `#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    const std::vector<int> nums{1, 2, 3, 4, 5, 6, 7, 8};
+
+    auto even_squares = nums
+        | std::views::filter([](int n) { return n % 2 == 0; })
+        | std::views::transform([](int n) { return n * n; });
+
+    for (int val : even_squares) {
+        std::cout << val << ' ';
+    }
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> nums = {1, 2, 3, 4, 5, 6, 7, 8};
+    vector<int> evens, squares;
+    for (int n : nums) if (n % 2 == 0) evens.push_back(n);
+    for (int n : evens) squares.push_back(n * n);
+    for (int v : squares) cout << v << " ";
+    return 0;
+}`,
+        output: `4 16 36 64`,
+        breakdown: [
+          { term: 'Lazy Evaluation', desc: 'Nothing is computed until the for-loop pulls elements; zero intermediate std::vector allocations occur.' },
+          { term: 'Composable Views', desc: 'Pipelines can be combined with std::views::take(2) to short-circuit and stop processing early.' }
+        ],
+        interview: 'Views are O(1) to construct and copy, making them ideal for building composable data-processing pipelines.'
+      },
+      {
+        id: 'stl-multiset-cmp',
+        category: 'stl',
+        title: 'Multiset with Stateless Lambda Comparator',
+        standards: ['C++20'],
+        features: ['C++20 Default-Constructible Lambdas', 'std::multiset', 'decltype'],
+        summary: 'Define a descending std::multiset using a C++20 stateless lambda directly in the template argument.',
+        modernCode: `#include <iostream>
+#include <set>
+
+int main() {
+    // C++20: stateless lambdas are default-constructible and allowed in unevaluated contexts
+    using DescSet = std::multiset<int, decltype([](int a, int b) { return a > b; })>;
+
+    DescSet scores{85, 92, 78, 92, 99};
+    for (int s : scores) {
+        std::cout << s << ' ';
+    }
+    std::cout << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <set>
+using namespace std;
+
+struct DescCmp {
+    bool operator()(int a, int b) const { return a > b; }
+};
+
+int main() {
+    multiset<int, DescCmp> scores;
+    scores.insert(85); scores.insert(92); scores.insert(78);
+    for (auto it = scores.begin(); it != scores.end(); ++it)
+        cout << *it << " ";
+    return 0;
+}`,
+        output: `99 92 92 85 78`,
+        breakdown: [
+          { term: 'Unevaluated Lambda Context (C++20)', desc: 'You no longer need to define a separate comparator struct or pass a lambda instance to the container constructor.' }
+        ],
+        interview: 'Also mention transparent comparators (std::less<>) for std::map<std::string, V> so .find("literal") doesn’t allocate a temporary std::string.'
+      },
+
+      // -------------------- 11. SEARCHING & SORTING --------------------
+      {
+        id: 'search-binary',
+        category: 'searchsort',
+        title: 'Binary Search & Lower Bound',
+        standards: ['C++20'],
+        features: ['std::ranges::binary_search', 'std::ranges::lower_bound', 'std::span'],
+        summary: 'Check membership and find insertion indices in O(log N) using C++20 range search algorithms.',
+        modernCode: `#include <algorithm>
+#include <array>
+#include <iostream>
+#include <span>
+
+void search_target(std::span<const int> sorted_data, int target) {
+    if (const auto it = std::ranges::lower_bound(sorted_data, target);
+        it != sorted_data.end() && *it == target) {
+        const auto idx = std::distance(sorted_data.begin(), it);
+        std::cout << "Found " << target << " at index " << idx << '\\n';
+    } else {
+        std::cout << target << " not found\\n";
+    }
+}
+
+int main() {
+    constexpr std::array data{4, 11, 19, 27, 42, 55};
+    search_target(data, 27);
+    search_target(data, 30);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+int binarySearch(int arr[], int n, int target) {
+    int l = 0, r = n - 1;
+    while (l <= r) {
+        int mid = (l + r) / 2; // Potential overflow!
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) l = mid + 1;
+        else r = mid - 1;
+    }
+    return -1;
+}`,
+        output: `Found 27 at index 3
+30 not found`,
+        breakdown: [
+          { term: 'if-statement with Initializer (C++17)', desc: 'Scopes the iterator it strictly inside the if/else block, keeping the surrounding scope clean.' },
+          { term: 'std::ranges::lower_bound', desc: 'Avoids classic manual binary search bugs like (l + r) / 2 overflow and off-by-one loop conditions.' }
+        ],
+        interview: 'If you need the index (not just a boolean), use lower_bound instead of binary_search—it gives you the iterator directly in a single O(log N) pass.'
+      },
+      {
+        id: 'sort-2d-rows',
+        category: 'searchsort',
+        title: 'Sort Every Row of a 2D Array',
+        standards: ['C++20'],
+        features: ['std::ranges::for_each', 'std::ranges::sort'],
+        summary: 'Sort each row of a 2D matrix concisely by combining std::ranges::for_each with std::ranges::sort.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> grid{
+        {9, 2, 7, 1},
+        {8, 5, 3, 6},
+        {4, 0, 9, 2}
+    };
+
+    std::ranges::for_each(grid, [](auto& row) {
+        std::ranges::sort(row);
+    });
+
+    for (const auto& row : grid) {
+        for (int v : row) std::cout << v << ' ';
+        std::cout << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int grid[3][4] = {{9,2,7,1}, {8,5,3,6}, {4,0,9,2}};
+    for (int i = 0; i < 3; i++) {
+        sort(grid[i], grid[i] + 4);
+    }
+    return 0;
+}`,
+        output: `1 2 7 9 
+3 5 6 8 
+0 2 4 9`,
+        breakdown: [
+          { term: 'std::ranges::sort', desc: 'Guarantees O(N log N) worst-case complexity (typically Introsort) without manual pointer arithmetic.' },
+          { term: 'Generic Lambda (auto& row)', desc: 'Works seamlessly whether grid is a std::vector<std::vector<int>> or a 2D std::array.' }
+        ],
+        interview: 'Mention std::ranges::stable_sort when preserving the relative order of equal elements matters.'
+      },
+
+      // -------------------- 12. ERROR HANDLING --------------------
+      {
+        id: 'error-expected',
+        category: 'errors',
+        title: 'Safe Division with std::expected',
+        standards: ['C++23'],
+        features: ['std::expected', 'std::unexpected', 'Monadic .and_then / .transform'],
+        summary: 'Return either a valid result or a typed error without throwing exceptions using C++23 std::expected.',
+        modernCode: `#include <expected>
+#include <iostream>
+#include <string_view>
+
+enum class MathError { DivideByZero, NegativeInput };
+
+[[nodiscard]] constexpr std::expected<double, MathError>
+safe_divide(double a, double b) noexcept {
+    if (b == 0.0) return std::unexpected(MathError::DivideByZero);
+    return a / b;
+}
+
+int main() {
+    const auto res = safe_divide(42.0, 2.0)
+        .transform([](double v) { return v * 10.0; });
+
+    if (res) {
+        std::cout << "Result: " << *res << '\\n';
+    }
+
+    const auto err = safe_divide(10.0, 0.0);
+    if (!err && err.error() == MathError::DivideByZero) {
+        std::cout << "Error: Division by zero handled safely!\\n";
+    }
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <stdexcept>
+using namespace std;
+
+double divide(double a, double b) {
+    if (b == 0) throw runtime_error("Division by zero");
+    return a / b;
+}
+
+int main() {
+    try {
+        cout << divide(10, 0) << endl;
+    } catch (const exception& e) {
+        cout << "Error: " << e.what() << endl;
+    }
+    return 0;
+}`,
+        output: `Result: 210
+Error: Division by zero handled safely!`,
+        breakdown: [
+          { term: 'std::expected<T, E> (C++23)', desc: 'Encodes expected failure modes directly in the function signature, with zero exception-unwinding overhead.' },
+          { term: 'Monadic Operations (.transform / .and_then)', desc: 'Allows chaining fallible computations cleanly without nested if-checks.' }
+        ],
+        interview: 'Use std::expected for expected, recoverable errors (like parsing or I/O) and reserve exceptions for truly exceptional failures.'
+      },
+      {
+        id: 'error-optional',
+        category: 'errors',
+        title: 'Safe Lookup with std::optional',
+        standards: ['C++17'],
+        features: ['std::optional', 'std::nullopt', '.value_or()'],
+        summary: 'Represent a possibly absent return value safely with std::optional instead of magic sentinel values like -1 or nullptr.',
+        modernCode: `#include <iostream>
+#include <optional>
+#include <string_view>
+#include <unordered_map>
+
+[[nodiscard]] std::optional<int> find_port(
+    const std::unordered_map<std::string_view, int>& cfg,
+    std::string_view service
+) {
+    if (const auto it = cfg.find(service); it != cfg.end()) {
+        return it->second;
+    }
+    return std::nullopt;
+}
+
+int main() {
+    const std::unordered_map<std::string_view, int> config{{"http", 80}, {"https", 443}};
+
+    std::cout << "HTTPS port: " << find_port(config, "https").value_or(8080) << '\\n';
+    std::cout << "GRPC port:  " << find_port(config, "grpc").value_or(50051) << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <map>
+using namespace std;
+
+// Returns -1 if not found (magic sentinel value!)
+int findPort(const map<string, int>& cfg, const string& s) {
+    auto it = cfg.find(s);
+    return (it != cfg.end()) ? it->second : -1;
+}`,
+        output: `HTTPS port: 443
+GRPC port:  50051`,
+        breakdown: [
+          { term: 'std::optional (C++17)', desc: 'Forces the caller to acknowledge that a value might be missing, eliminating sentinel-value bugs.' },
+          { term: '.value_or(default)', desc: 'Provides a clean one-line fallback when the optional is empty.' }
+        ],
+        interview: 'std::optional stores its value inline (no heap allocation) and communicates intent far better than out-parameters or -1 sentinels.'
+      },
+
+      // -------------------- 13. DATE & TIME --------------------
+      {
+        id: 'chrono-now-utc',
+        category: 'chrono',
+        title: 'Current Date, Time & Local-to-UTC',
+        standards: ['C++20'],
+        features: ['std::chrono::system_clock', 'std::chrono::zoned_time', 'std::format'],
+        summary: 'Format UTC and local timezone timestamps cleanly using C++20 <chrono> timezones and std::format.',
+        modernCode: `#include <chrono>
+#include <format>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono;
+
+    const auto now_utc = floor<seconds>(system_clock::now());
+    const zoned_time local_time{current_zone(), now_utc};
+
+    std::cout << std::format("UTC Time:   {:%Y-%m-%d %H:%M:%S} UTC\\n", now_utc);
+    std::cout << std::format("Local Time: {:%Y-%m-%d %H:%M:%S %Z}\\n", local_time);
+    return 0;
+}`,
+        legacyCode: `#include <ctime>
+#include <iostream>
+using namespace std;
+
+int main() {
+    time_t now = time(0);
+    // ctime/localtime return pointers to static buffers (NOT thread-safe!)
+    cout << "Local: " << ctime(&now);
+    return 0;
+}`,
+        output: `UTC Time:   2026-12-05 17:30:00 UTC
+Local Time: 2026-12-05 23:00:00 IST`,
+        breakdown: [
+          { term: 'std::chrono::zoned_time (C++20)', desc: 'Built-in IANA timezone database support—completely thread-safe unlike legacy std::localtime().' },
+          { term: 'Chrono Format Specifiers', desc: 'std::format supports strftime-like specifiers directly on chrono time_points.' }
+        ],
+        interview: 'Always point out that legacy C functions like localtime() and gmtime() use shared static memory and are NOT thread-safe.'
+      },
+      {
+        id: 'chrono-calendar',
+        category: 'chrono',
+        title: 'Calendar Dates & Leap Year Check',
+        standards: ['C++20'],
+        features: ['std::chrono::year_month_day', 'year::is_leap()', 'Calendar Literals'],
+        summary: 'Validate calendar dates and check leap years at compile time using C++20 chrono calendar types.',
+        modernCode: `#include <chrono>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono;
+
+    constexpr year_month_day leap_day = 2024y / February / 29d;
+    constexpr year_month_day non_leap = 2026y / February / 29d;
+
+    std::cout << std::boolalpha;
+    std::cout << "2024 is leap year? " << year{2024}.is_leap() << '\\n';
+    std::cout << "2024-02-29 valid?  " << leap_day.ok() << '\\n';
+    std::cout << "2026-02-29 valid?  " << non_leap.ok() << '\\n';
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+using namespace std;
+
+bool isLeap(int y) {
+    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+}
+
+int main() {
+    cout << (isLeap(2024) ? "true" : "false") << endl;
+    return 0;
+}`,
+        output: `2024 is leap year? true
+2024-02-29 valid?  true
+2026-02-29 valid?  false`,
+        breakdown: [
+          { term: 'Calendar Literals (2024y / February / 29d)', desc: 'Type-safe date construction that prevents accidentally swapping month and day integers.' },
+          { term: '.ok() & .is_leap()', desc: 'Standard, constexpr-ready calendar validation built right into <chrono>.' }
+        ],
+        interview: 'Strong typing in C++20 <chrono> (year, month, day) eliminates an entire class of date-ordering bugs.'
+      },
+
+      // -------------------- 14. MISCELLANEOUS --------------------
+      {
+        id: 'misc-quadratic',
+        category: 'misc',
+        title: 'Quadratic Roots Solver',
+        standards: ['C++17'],
+        features: ['std::variant', 'std::visit', 'Structured Bindings', 'std::monostate'],
+        summary: 'Model the three mathematical outcomes (no real roots, one root, two roots) cleanly with a type-safe std::variant.',
+        modernCode: `#include <cmath>
+#include <iostream>
+#include <utility>
+#include <variant>
+
+using Roots = std::variant<std::monostate, double, std::pair<double, double>>;
+
+[[nodiscard]] Roots solve_quadratic(double a, double b, double c) noexcept {
+    const double d = b * b - 4.0 * a * c;
+    if (d < 0.0) return std::monostate{};
+    if (d == 0.0) return -b / (2.0 * a);
+    const double sq = std::sqrt(d);
+    return std::pair{(-b + sq) / (2.0 * a), (-b - sq) / (2.0 * a)};
+}
+
+int main() {
+    const auto roots = solve_quadratic(1.0, -5.0, 6.0);
+    std::visit([](const auto& r) {
+        using T = std::decay_t<decltype(r)>;
+        if constexpr (std::is_same_v<T, std::monostate>) {
+            std::cout << "No real roots\\n";
+        } else if constexpr (std::is_same_v<T, double>) {
+            std::cout << "Single root: " << r << '\\n';
+        } else {
+            std::cout << "Two roots: " << r.first << " and " << r.second << '\\n';
+        }
+    }, roots);
+    return 0;
+}`,
+        legacyCode: `#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    double a = 1, b = -5, c = 6;
+    double d = b * b - 4 * a * c;
+    if (d > 0)
+        cout << (-b + sqrt(d)) / (2 * a) << " " << (-b - sqrt(d)) / (2 * a);
+    else if (d == 0)
+        cout << -b / (2 * a);
+    else
+        cout << "No real roots";
+    return 0;
+}`,
+        output: `Two roots: 3 and 2`,
+        breakdown: [
+          { term: 'std::variant (C++17)', desc: 'A type-safe discriminated union that replaces raw C unions and boolean flags.' },
+          { term: 'std::visit + if constexpr', desc: 'Guarantees exhaustive compile-time handling of every possible outcome.' }
+        ],
+        interview: 'std::variant + std::visit enables algebraic data types (sum types) in C++ with zero heap allocation.'
+      },
+      {
+        id: 'misc-random',
+        category: 'misc',
+        title: 'Random Doubles Generation (<random>)',
+        standards: ['C++17', 'C++20'],
+        features: ['std::mt19937_64', 'std::uniform_real_distribution', 'std::random_device'],
+        summary: 'Generate unbiased, high-quality floating-point random numbers using <random> instead of legacy rand().',
+        modernCode: `#include <format>
+#include <iostream>
+#include <random>
+
+int main() {
+    std::random_device rd;
+    std::mt19937_64 engine{rd()};
+    std::uniform_real_distribution<double> dist{0.0, 1.0};
+
+    std::cout << "5 uniform random doubles in [0.0, 1.0):\\n";
+    for (int i = 0; i < 5; ++i) {
+        std::cout << std::format("  {:.6f}\\n", dist(engine));
+    }
+    return 0;
+}`,
+        legacyCode: `#include <cstdlib>
+#include <ctime>
+#include <iostream>
+using namespace std;
+
+int main() {
+    srand(time(0)); // Low entropy, poor distribution, not thread-safe
+    for (int i = 0; i < 5; ++i) {
+        cout << (double)rand() / RAND_MAX << endl;
+    }
+    return 0;
+}`,
+        output: `5 uniform random doubles in [0.0, 1.0):
+  0.417022
+  0.720324
+  0.000114
+  0.302333
+  0.146756`,
+        breakdown: [
+          { term: 'std::mt19937_64', desc: '64-bit Mersenne Twister engine with a massive period and far superior statistical quality over rand().' },
+          { term: 'std::uniform_real_distribution', desc: 'Eliminates modulo bias and produces exact floating-point ranges.' }
+        ],
+        interview: 'rand() is considered harmful in modern C++: it uses global mutable state (not thread-safe), has low RAND_MAX (32767 on Windows), and introduces modulo bias.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      activeCategory: 'all',
+      activeStandard: 'All',
+      searchQuery: '',
+      selectedExampleId: null,
+      codeTab: 'modern', // 'modern' | 'legacy'
+    };
+
+    const STANDARDS = ['All', 'C++17', 'C++20', 'C++23'];
+
+    // =========================================================================
+    // 4. LIGHTWEIGHT SINGLE-PASS C++ SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCpp(code) {
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[ \t]*[a-zA-Z_]+(?:[ \t]+&lt;[^&\n]+&gt;)?)|(\[\[[a-zA-Z0-9_:]+\]\])|(\bstd::[a-zA-Z0-9_:]+)|\b(constexpr|consteval|noexcept|auto|return|if|else|for|while|struct|class|public|private|template|typename|concept|requires|const|static|void|bool|int|double|float|char|long|unsigned|true|false|nullptr|using|namespace|operator|delete|default|explicit|override|final|new|try|catch|throw|enum|static_assert)\b|(\b\d+(?:\.\d+)?(?:uz|u|l|ll|f|y|d|_F)?\b)/g;
+
+      return escaped.replace(tokenRegex, (match, comment, str, preproc, attr, stdId, kw, num) => {
+        if (comment) return `<span class="tok-comment">${comment}</span>`;
+        if (str) return `<span class="tok-string">${str}</span>`;
+        if (preproc) return `<span class="tok-preproc">${preproc}</span>`;
+        if (attr) return `<span class="tok-attr">${attr}</span>`;
+        if (stdId) return `<span class="tok-std">${stdId}</span>`;
+        if (kw) return `<span class="tok-keyword">${kw}</span>`;
+        if (num) return `<span class="tok-number">${num}</span>`;
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. FILTERING LOGIC
+    // =========================================================================
+    function getFilteredExamples() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return EXAMPLES.filter(ex => {
+        const matchCat = state.activeCategory === 'all' || ex.category === state.activeCategory;
+        const matchStd = state.activeStandard === 'All' || ex.standards.includes(state.activeStandard);
+        if (!matchCat || !matchStd) return false;
+        if (!q) return true;
+        const catName = CATEGORIES.find(c => c.id === ex.category)?.name.toLowerCase() || '';
+        return (
+          ex.title.toLowerCase().includes(q) ||
+          ex.summary.toLowerCase().includes(q) ||
+          catName.includes(q) ||
+          ex.features.some(f => f.toLowerCase().includes(q)) ||
+          ex.standards.some(s => s.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function getStandardBadgeClass(std) {
+      if (std === 'C++23') return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/25';
+      if (std === 'C++20') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25';
+    }
+
+    function renderStandardFilters() {
+      const html = STANDARDS.map(std => {
+        const active = state.activeStandard === std;
+        const cls = active
+          ? 'bg-emerald-600 text-white shadow-sm'
+          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800';
+        return `<button data-std="${std}" class="std-pill px-3 py-1 rounded-lg text-xs font-semibold transition shrink-0 ${cls}">${std}</button>`;
+      }).join('');
+
+      document.getElementById('std-filters-desktop').innerHTML = html;
+      document.getElementById('std-filters-mobile').innerHTML = html;
+
+      document.querySelectorAll('.std-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStandard = btn.dataset.std;
+          state.selectedExampleId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('category-nav');
+      const allActive = state.activeCategory === 'all';
+
+      let html = `
+        <button data-cat="all" class="cat-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
+          allActive
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
+        }">
+          <span class="truncate">All Examples</span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded-md ${
+            allActive ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+          }">${EXAMPLES.length}</span>
+        </button>
+        <div class="my-2 border-t border-slate-200/70 dark:border-slate-800/70"></div>
+      `;
+
+      CATEGORIES.forEach((cat, idx) => {
+        const count = EXAMPLES.filter(e => e.category === cat.id).length;
+        const active = state.activeCategory === cat.id;
+        html += `
+          <button data-cat="${cat.id}" class="cat-btn w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-[13px] transition ${
+            active
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-slate-200'
+          }">
+            <span class="truncate"><span class="font-mono text-[11px] opacity-60 mr-1.5">${String(idx + 1).padStart(2, '0')}</span>${cat.name}</span>
+            <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ${
+              active ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-500'
+            }">${count}</span>
+          </button>
+        `;
+      });
+
+      nav.innerHTML = html;
+      document.getElementById('total-count-badge').textContent = `${EXAMPLES.length} Examples`;
+
+      nav.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.cat;
+          state.selectedExampleId = null;
+          closeMobileSidebar();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderDirectory() {
+      const filtered = getFilteredExamples();
+      const grid = document.getElementById('examples-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      const catObj = CATEGORIES.find(c => c.id === state.activeCategory);
+      document.getElementById('view-badge-text').textContent = catObj ? catObj.name : 'All 14 Categories';
+      document.getElementById('view-title').textContent = catObj ? catObj.name : 'Modern C++ Programming Examples';
+      document.getElementById('visible-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(ex => {
+        const catName = CATEGORIES.find(c => c.id === ex.category)?.name || '';
+        const stdBadges = ex.standards.map(s =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border ${getStandardBadgeClass(s)}">${s}</span>`
+        ).join('');
+        const featureTags = ex.features.slice(0, 3).map(f =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(f)}</span>`
+        ).join('');
+
+        return `
+          <article data-id="${ex.id}" class="example-card group cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 hover:border-emerald-500/60 hover:shadow-lg hover:shadow-emerald-500/5 transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 truncate">${catName}</span>
+                <div class="flex items-center gap-1 shrink-0">${stdBadges}</div>
+              </div>
+              <h3 class="text-base font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">${ex.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">${ex.summary}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              ${featureTags}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.example-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.selectedExampleId = card.dataset.id;
+          state.codeTab = 'modern';
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderDetail() {
+      const ex = EXAMPLES.find(e => e.id === state.selectedExampleId);
+      if (!ex) return;
+
+      const filtered = getFilteredExamples();
+      const currentIdx = filtered.findIndex(e => e.id === ex.id);
+      const prevBtn = document.getElementById('prev-example-btn');
+      const nextBtn = document.getElementById('next-example-btn');
+
+      prevBtn.disabled = currentIdx <= 0;
+      nextBtn.disabled = currentIdx === -1 || currentIdx >= filtered.length - 1;
+      prevBtn.onclick = () => {
+        if (currentIdx > 0) {
+          state.selectedExampleId = filtered[currentIdx - 1].id;
+          state.codeTab = 'modern';
+          renderDetail();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+      nextBtn.onclick = () => {
+        if (currentIdx < filtered.length - 1) {
+          state.selectedExampleId = filtered[currentIdx + 1].id;
+          state.codeTab = 'modern';
+          renderDetail();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      const catName = CATEGORIES.find(c => c.id === ex.category)?.name || '';
+      document.getElementById('detail-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${catName}</span>
+        ${ex.standards.map(s => `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${getStandardBadgeClass(s)}">${s}</span>`).join('')}
+      `;
+
+      document.getElementById('detail-title').textContent = ex.title;
+      document.getElementById('detail-desc').textContent = ex.summary;
+
+      // Update code tabs
+      const tabModern = document.getElementById('tab-modern');
+      const tabLegacy = document.getElementById('tab-legacy');
+      const activeTabCls = 'bg-emerald-600 text-white shadow-sm';
+      const inactiveTabCls = 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800';
+
+      tabModern.className = `px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${state.codeTab === 'modern' ? activeTabCls : inactiveTabCls}`;
+      tabLegacy.className = `px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${state.codeTab === 'legacy' ? activeTabCls : inactiveTabCls}`;
+
+      const rawCode = state.codeTab === 'modern' ? ex.modernCode : ex.legacyCode;
+      document.getElementById('detail-code').innerHTML = highlightCpp(rawCode);
+      document.getElementById('detail-output').textContent = ex.output;
+
+      document.getElementById('detail-breakdown').innerHTML = ex.breakdown.map(item => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+          <div>
+            <span class="font-mono font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.term)}:</span>
+            <span class="ml-1">${escapeHtml(item.desc)}</span>
+          </div>
+        </li>
+      `).join('');
+
+      document.getElementById('detail-interview').textContent = ex.interview;
+    }
+
+    function renderAll() {
+      renderStandardFilters();
+      renderSidebar();
+
+      const dirView = document.getElementById('directory-view');
+      const detView = document.getElementById('detail-view');
+
+      if (state.selectedExampleId) {
+        dirView.classList.add('hidden');
+        detView.classList.remove('hidden');
+        renderDetail();
+      } else {
+        detView.classList.add('hidden');
+        dirView.classList.remove('hidden');
+        renderDirectory();
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & INTERACTIONS
+    // =========================================================================
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Mobile sidebar drawer
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    function openMobileSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+    document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    backdrop.addEventListener('click', closeMobileSidebar);
+
+    // Home brand button
+    document.getElementById('brand-home-btn').addEventListener('click', () => {
+      state.activeCategory = 'all';
+      state.activeStandard = 'All';
+      state.searchQuery = '';
+      state.selectedExampleId = null;
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderAll();
+    });
+
+    // Live Search
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      state.selectedExampleId = null;
+      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderAll();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderAll();
+      searchInput.focus();
+    });
+
+    // Reset filters from empty state
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.activeCategory = 'all';
+      state.activeStandard = 'All';
+      state.searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderAll();
+    });
+
+    // Detail view buttons
+    document.getElementById('back-to-list-btn').addEventListener('click', () => {
+      state.selectedExampleId = null;
+      renderAll();
+    });
+    document.getElementById('tab-modern').addEventListener('click', () => {
+      state.codeTab = 'modern';
+      renderDetail();
+    });
+    document.getElementById('tab-legacy').addEventListener('click', () => {
+      state.codeTab = 'legacy';
+      renderDetail();
+    });
+
+    // Copy Code button (iFrame-safe using execCommand fallback)
+    document.getElementById('copy-code-btn').addEventListener('click', () => {
+      const ex = EXAMPLES.find(e => e.id === state.selectedExampleId);
+      if (!ex) return;
+      const text = state.codeTab === 'modern' ? ex.modernCode : ex.legacyCode;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-code-label');
+        label.textContent = 'Copied!';
+        setTimeout(() => { label.textContent = 'Copy Code'; }, 1500);
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
