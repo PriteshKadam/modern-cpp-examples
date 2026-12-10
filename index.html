@@ -155,7 +155,7 @@
               </svg>
               Feature Guide
             </span>
-            <span id="sidebar-feature-count" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">33</span>
+            <span id="sidebar-feature-count" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">34</span>
           </button>
         </div>
 
@@ -171,7 +171,7 @@
       </div>
       <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
         <span>Modern C++ Cookbook</span>
-        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold" id="total-count-badge">42 Patterns</span>
+        <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold" id="total-count-badge">43 Patterns</span>
       </div>
     </aside>
 
@@ -198,7 +198,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <div class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center">
-                <div id="visible-count" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">42</div>
+                <div id="visible-count" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">43</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Patterns</div>
               </div>
             </div>
@@ -249,6 +249,29 @@
           <div class="flex flex-wrap items-center gap-2" id="detail-badges"></div>
           <h2 id="detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
           <p id="detail-desc" class="text-slate-600 dark:text-slate-400 text-sm sm:text-base"></p>
+        </div>
+
+        <!-- Optional Step-by-Step Walkthrough (Rendered when pattern includes a from-zero guide) -->
+        <div id="detail-walkthrough-card" class="hidden rounded-2xl border border-sky-500/30 bg-sky-500/5 dark:bg-sky-950/20 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="detail-walkthrough-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">From Zero to Solution: Step-by-Step</h3>
+              <p id="detail-walkthrough-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+
+          <div id="detail-walkthrough-diagram-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-sky-300">
+            <pre id="detail-walkthrough-diagram" class="p-4 font-mono text-xs sm:text-[13px] overflow-x-auto leading-relaxed"></pre>
+          </div>
+
+          <ol id="detail-walkthrough-steps" class="space-y-3">
+            <!-- Populated by JS -->
+          </ol>
         </div>
 
         <!-- Code Viewer Card -->
@@ -334,11 +357,11 @@
                 Modern C++ Feature Guide
               </h1>
               <p class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-                Every modern C++ feature used across the 42 patterns—explained with clear mental models, minimal syntax snippets, pitfalls to avoid, and links to live examples.
+                Every modern C++ feature used across the cookbook—explained with clear mental models, minimal syntax snippets, pitfalls to avoid, and links to live examples.
               </p>
             </div>
             <div class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center shrink-0">
-              <div id="visible-features-count" class="text-xl font-bold text-teal-600 dark:text-teal-400 font-mono">33</div>
+              <div id="visible-features-count" class="text-xl font-bold text-teal-600 dark:text-teal-400 font-mono">34</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Features</div>
             </div>
           </div>
@@ -425,7 +448,7 @@
   <!-- Application Data & Logic -->
   <script>
     // =========================================================================
-    // 1. CATEGORIES (14 Clean Engineering Categories, 3 Patterns Each = 42)
+    // 1. CATEGORIES (14 Clean Engineering Categories)
     // =========================================================================
     const CATEGORIES = [
       { id: 'basic',      name: 'Core Syntax' },
@@ -445,7 +468,7 @@
     ];
 
     // =========================================================================
-    // 2. FEATURES CATALOG (33 Dedicated Feature Explanation Pages)
+    // 2. FEATURES CATALOG (34 Dedicated Feature Explanation Pages)
     // =========================================================================
     const FEATURES = [
       {
@@ -618,7 +641,7 @@
         name: 'std::exchange',
         standard: 'C++17',
         header: '<utility>',
-        summary: 'Atomically (in expression order) assign a new value and return the previous value.',
+        summary: 'Assign a new value and return the previous value in a single expression.',
         explanation: 'std::exchange(obj, new_val) replaces obj with new_val and returns the old value of obj. It shines in iterative state transitions (like Fibonacci), move constructors (nulling out source pointers), and flag resets.',
         snippet: `a = std::exchange(b, a + b); // Updates b, assigns old b to a`,
         benefits: [
@@ -942,13 +965,28 @@
           'Integrates directly with std::condition_variable_any.'
         ],
         pitfall: 'Cooperative cancellation only works if the worker loop actually checks st.stop_requested() periodically.'
+      },
+      {
+        id: 'mutex-cv',
+        name: 'Mutex & Condition Variable',
+        standard: 'C++20',
+        header: '<mutex> / <condition_variable>',
+        summary: 'Protect shared state with RAII locks and sleep/wake threads without busy-waiting.',
+        explanation: 'std::mutex enforces mutual exclusion so only one thread accesses shared state at a time. Wrapped in RAII std::unique_lock, it unlocks automatically on scope exit. std::condition_variable_any lets threads sleep with zero CPU usage until a predicate becomes true—and in C++20 natively integrates with std::stop_token to wake blocked threads on shutdown.',
+        snippet: `std::unique_lock lock(mtx_);\ncv_.wait(lock, st, [&] { return !queue_.empty() || closed_; });`,
+        benefits: [
+          'Eliminates 100% CPU busy-wait spin loops.',
+          'Predicate overloads automatically guard against spurious and lost wakeups.',
+          'C++20 std::condition_variable_any::wait(lock, stop_token, pred) prevents shutdown deadlocks.'
+        ],
+        pitfall: 'Never call cv.wait(lock) without a predicate lambda—operating systems can wake threads spuriously even when no notification was sent.'
       }
     ];
 
     const FEATURE_MAP = Object.fromEntries(FEATURES.map(f => [f.id, f]));
 
     // =========================================================================
-    // 3. PATTERNS DATASET (42 Complete Patterns — 3 per Category)
+    // 3. PATTERNS DATASET (43 Complete Patterns)
     // =========================================================================
     const EXAMPLES = [
       // -------------------- 1. CORE SYNTAX (3) --------------------
@@ -2307,7 +2345,158 @@ double ms = 1000.0 * (clock() - t) / CLOCKS_PER_SEC;`,
         interview: 'Always use steady_clock (monotonic) rather than system_clock for benchmarking so NTP adjustments cannot skew measurements.'
       },
 
-      // -------------------- 14. SYSTEMS & UTILITIES (3) --------------------
+      // -------------------- 14. SYSTEMS & UTILITIES (4) --------------------
+      {
+        id: 'misc-producer-consumer',
+        category: 'misc',
+        title: 'Producer-Consumer',
+        standards: ['C++20'],
+        featureIds: ['mutex-cv', 'std-jthread', 'std-optional', 'nodiscard-noexcept'],
+        summary: 'Thread-safe bounded buffer coordinating producer and consumer threads with zero busy-waiting and deadlock-free shutdown.',
+        walkthrough: {
+          title: 'From Zero to Solution: Step-by-Step Breakdown',
+          subtitle: 'Understand the classic bounded-buffer concurrency problem from first principles.',
+          diagram: `[Producer Thread] --push(item)--> [ Bounded Buffer (Capacity = 3) ] --pop()--> [Consumer Thread]
+                                    |  Slot 0  |  Slot 1  |  Slot 2  |
+                                    +--------------------------------+
+                                    Protected by: std::mutex
+                                    Signals:      not_full_  &  not_empty_`,
+          steps: [
+            {
+              heading: '1. What Is the Problem? (The Real-World Analogy)',
+              text: 'Imagine a bakery kitchen with a small counter that holds at most 3 trays (a bounded buffer). A baker (Producer) bakes trays and places them on the counter; a cashier (Consumer) picks them up and serves customers. Both work concurrently at different speeds.'
+            },
+            {
+              heading: '2. Why Naive Code Breaks (3 Classic Concurrency Hazards)',
+              text: 'Without synchronization, three things go wrong immediately: (a) Data Race — pushing and popping the queue simultaneously corrupts memory; (b) Overflow / Underflow — the producer overwrites or overflows a full buffer, or the consumer pops from an empty buffer; (c) Busy Waiting — spinning in while (buffer.full()) {} wastes 100% CPU.'
+            },
+            {
+              heading: '3. Mutual Exclusion with std::mutex + std::unique_lock',
+              text: 'A std::mutex guarantees only one thread enters the critical section (reading or modifying the queue) at a time. We wrap it in RAII std::unique_lock so the mutex is always released on scope exit or exception—and can be unlocked temporarily while waiting.'
+            },
+            {
+              heading: '4. Zero-CPU Coordination with Two Condition Variables',
+              text: 'We use two std::condition_variable_any objects: not_full_ (producer sleeps when queue.size() == capacity) and not_empty_ (consumer sleeps when queue.empty()). Passing a predicate lambda to .wait(lock, st, pred) automatically protects against spurious OS wakeups and lost notifications.'
+            },
+            {
+              heading: '5. Graceful Shutdown Without Deadlocks (C++20 jthread + close())',
+              text: 'When the producer finishes all items, it calls queue.close() which sets closed_ = true and broadcasts notify_all(). Blocked consumers wake up, drain any remaining items, receive std::nullopt, and exit cleanly. std::jthread automatically joins both threads at scope exit.'
+            }
+          ]
+        },
+        modernCode: `#include <chrono>
+#include <condition_variable>
+#include <deque>
+#include <iostream>
+#include <mutex>
+#include <optional>
+#include <thread>
+
+template <typename T>
+class BoundedQueue {
+public:
+    explicit BoundedQueue(std::size_t capacity) : capacity_(capacity) {}
+
+    // Producer: blocks until space is available or queue is closed
+    bool push(T item, std::stop_token st = {}) {
+        std::unique_lock lock(mtx_);
+        if (!not_full_.wait(lock, st, [&] {
+                return queue_.size() < capacity_ || closed_;
+            }) || closed_) {
+            return false;
+        }
+        queue_.push_back(std::move(item));
+        lock.unlock();              // Release lock before waking consumer
+        not_empty_.notify_one();
+        return true;
+    }
+
+    // Consumer: blocks until an item arrives; returns std::nullopt when drained & closed
+    [[nodiscard]] std::optional<T> pop(std::stop_token st = {}) {
+        std::unique_lock lock(mtx_);
+        if (!not_empty_.wait(lock, st, [&] {
+                return !queue_.empty() || closed_;
+            })) {
+            return std::nullopt;    // Stop requested
+        }
+        if (queue_.empty()) return std::nullopt; // Closed & drained
+
+        T item = std::move(queue_.front());
+        queue_.pop_front();
+        lock.unlock();              // Release lock before waking producer
+        not_full_.notify_one();
+        return item;
+    }
+
+    void close() {
+        {
+            std::scoped_lock lock(mtx_);
+            closed_ = true;
+        }
+        not_full_.notify_all();
+        not_empty_.notify_all();
+    }
+
+private:
+    std::size_t capacity_;
+    std::deque<T> queue_;
+    bool closed_{false};
+    std::mutex mtx_;
+    std::condition_variable_any not_full_;
+    std::condition_variable_any not_empty_;
+};
+
+int main() {
+    BoundedQueue<int> buffer{3}; // Fixed capacity of 3 items
+
+    std::jthread producer([&](std::stop_token st) {
+        for (int item = 1; item <= 5; ++item) {
+            if (buffer.push(item, st)) {
+                std::cout << "[Producer] Produced item " << item << '\\n';
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(15));
+        }
+        buffer.close(); // Signal consumers that production is complete
+    });
+
+    std::jthread consumer([&](std::stop_token st) {
+        while (auto item = buffer.pop(st)) {
+            std::cout << "[Consumer] Consumed item " << *item << '\\n';
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        }
+        std::cout << "[Consumer] Buffer drained and closed. Exiting.\\n";
+    });
+
+    // std::jthread destructors automatically join both threads safely
+    return 0;
+}`,
+        legacyCode: `// Legacy C-style approach: manual semaphore counters + single-threaded menu
+#include <stdio.h>
+int mutex = 1, full = 0, empty = 3, x = 0;
+
+void producer() {
+    --mutex; ++full; --empty; ++x; // NOT atomic! Races under real threads!
+    printf("Producer produces item %d\\n", x);
+    ++mutex;
+}
+void consumer() {
+    --mutex; --full; ++empty;
+    printf("Consumer consumes item %d\\n", x);
+    --x; ++mutex;
+}`,
+        output: `[Producer] Produced item 1
+[Consumer] Consumed item 1
+[Producer] Produced item 2
+[Producer] Produced item 3
+[Consumer] Consumed item 2
+[Producer] Produced item 4
+[Producer] Produced item 5
+[Consumer] Consumed item 3
+[Consumer] Consumed item 4
+[Consumer] Consumed item 5
+[Consumer] Buffer drained and closed. Exiting.`,
+        interview: 'In interviews, highlight four details: (1) always wait with a predicate to guard against spurious wakeups, (2) unlock the mutex before calling notify_one() to avoid waking a thread just to block on the lock, (3) provide an explicit close() + notify_all() protocol so consumers never deadlock on shutdown, and (4) use std::jthread for RAII thread lifetimes.'
+      },
       {
         id: 'misc-variant',
         category: 'misc',
@@ -2719,6 +2908,31 @@ Worker exited cleanly`,
 
       document.getElementById('detail-title').textContent = ex.title;
       document.getElementById('detail-desc').textContent = ex.summary;
+
+      // Render optional Step-by-Step Walkthrough
+      const wtCard = document.getElementById('detail-walkthrough-card');
+      if (ex.walkthrough) {
+        wtCard.classList.remove('hidden');
+        document.getElementById('detail-walkthrough-title').textContent = ex.walkthrough.title;
+        document.getElementById('detail-walkthrough-subtitle').textContent = ex.walkthrough.subtitle || '';
+
+        const diagWrap = document.getElementById('detail-walkthrough-diagram-wrap');
+        if (ex.walkthrough.diagram) {
+          diagWrap.classList.remove('hidden');
+          document.getElementById('detail-walkthrough-diagram').textContent = ex.walkthrough.diagram;
+        } else {
+          diagWrap.classList.add('hidden');
+        }
+
+        document.getElementById('detail-walkthrough-steps').innerHTML = ex.walkthrough.steps.map(s => `
+          <li class="rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4">
+            <div class="font-bold text-sm text-sky-700 dark:text-sky-300 mb-1">${escapeHtml(s.heading)}</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(s.text)}</p>
+          </li>
+        `).join('');
+      } else {
+        wtCard.classList.add('hidden');
+      }
 
       const tabModern = document.getElementById('tab-modern');
       const tabLegacy = document.getElementById('tab-legacy');
