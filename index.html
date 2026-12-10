@@ -980,138 +980,159 @@
           'C++20 std::condition_variable_any::wait(lock, stop_token, pred) prevents shutdown deadlocks.'
         ],
         pitfall: 'Never call cv.wait(lock) without a predicate lambda—operating systems can wake threads spuriously even when no notification was sent.'
+      },
+      {
+        id: 'std-semaphore',
+        name: 'std::counting_semaphore',
+        standard: 'C++20',
+        header: '<semaphore>',
+        summary: 'Lightweight synchronization counter that blocks threads until a slot or permit becomes available.',
+        explanation: 'Introduced in C++20, std::counting_semaphore<Max> maintains an internal atomic counter of available permits. Calling .acquire() decrements the counter (putting the thread to sleep with zero CPU usage if the counter is 0), while .release() increments the counter and wakes a waiting thread. Unlike a mutex, a semaphore has no thread ownership—one thread can acquire while another thread releases.',
+        snippet: `std::counting_semaphore<3> empty_slots{3};\nstd::counting_semaphore<3> filled_slots{0};\n\nempty_slots.acquire();  // Wait for a free slot\n// ... insert item under mutex ...\nfilled_slots.release(); // Signal consumer an item is ready`,
+        benefits: [
+          'Directly models resource counts such as buffer slots, worker pools, or rate limits.',
+          'Supports cross-thread signaling (Producer releases, Consumer acquires).',
+          'Lighter and more expressive than a manual counter + condition_variable for slot counting.'
+        ],
+        pitfall: 'A counting semaphore does NOT guarantee mutual exclusion when its count is greater than 1—always pair it with a std::mutex when modifying shared memory.'
       }
     ];
 
     const FEATURE_MAP = Object.fromEntries(FEATURES.map(f => [f.id, f]));
 
     // =========================================================================
-    // 3. PATTERNS DATASET (43 Complete Patterns)
+    // 3. EXAMPLES CATALOG (43 Complete Modern C++ Patterns across 14 Categories)
     // =========================================================================
     const EXAMPLES = [
       // -------------------- 1. CORE SYNTAX (3) --------------------
       {
-        id: 'basic-swap',
+        id: 'basic-swap-unpack',
         category: 'basic',
         title: 'Swap & Unpack',
         standards: ['C++17', 'C++23'],
         featureIds: ['structured-bindings', 'std-swap', 'std-print'],
-        summary: 'Unpack paired values with structured bindings, swap via move-aware std::swap, and print cleanly with std::println.',
+        summary: 'Unpack paired values with structured bindings and exchange them cleanly using move-aware std::swap.',
         modernCode: `#include <print>
 #include <utility>
 
 int main() {
-    auto [a, b] = std::pair{10, 25};
-    std::println("Before: a = {}, b = {}", a, b);
-
-    std::swap(a, b);
-    std::println("After:  a = {}, b = {}", a, b);
+    auto [left, right] = std::pair{10, 25};
+    std::swap(left, right);
+    std::println("left = {}, right = {}", left, right);
     return 0;
 }`,
         legacyCode: `#include <iostream>
-using namespace std;
-
 int main() {
-    int a = 10, b = 25;
-    int temp = a;
-    a = b;
-    b = temp;
-    cout << "After: a = " << a << ", b = " << b << endl;
+    int left = 10, right = 25;
+    int temp = left;
+    left = right;
+    right = temp;
+    std::cout << "left = " << left << ", right = " << right << std::endl;
     return 0;
 }`,
-        output: `Before: a = 10, b = 25
-After:  a = 25, b = 10`,
-        interview: 'Prefer std::swap over manual temp variables—it uses move semantics automatically and respects custom ADL overloads for complex types.'
+        output: `left = 25, right = 10`,
+        interview: 'std::swap uses move semantics (and custom ADL overloads when available), while structured bindings remove cryptic .first/.second accesses.'
       },
       {
-        id: 'basic-literals',
+        id: 'basic-unit-literals',
         category: 'basic',
         title: 'Unit Literals',
         standards: ['C++17', 'C++20'],
-        featureIds: ['user-literals', 'constexpr-consteval', 'std-format', 'nodiscard-noexcept'],
-        summary: 'Encode physical units in the type system with constexpr user-defined literals and format outputs with std::format.',
-        modernCode: `#include <cmath>
-#include <format>
+        featureIds: ['user-literals', 'constexpr-consteval', 'std-format'],
+        summary: 'Encode physical units directly into literals and evaluate conversions at compile time.',
+        modernCode: `#include <format>
 #include <iostream>
 
-[[nodiscard]] constexpr double operator""_F(long double f) noexcept {
+constexpr double operator""_F(long double f) noexcept {
     return static_cast<double>((f - 32.0L) * 5.0L / 9.0L);
-}
-
-[[nodiscard]] double compound_gain(double principal, double rate, int years) noexcept {
-    return principal * std::pow(1.0 + rate / 100.0, years) - principal;
 }
 
 int main() {
     constexpr double boiling_c = 212.0_F;
-    const double gain = compound_gain(10000.0, 5.5, 3);
-
-    std::cout << std::format("212F = {:.2f}C\\n", boiling_c);
-    std::cout << std::format("Gain = USD {:.2f}\\n", gain);
+    static_assert(boiling_c == 100.0);
+    std::cout << std::format("212 F = {:.1f} C\\n", boiling_c);
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <iomanip>
-#include <cmath>
-using namespace std;
-
+        legacyCode: `#include <cstdio>
+#define F_TO_C(f) (((f) - 32.0) * 5.0 / 9.0)
 int main() {
-    double c = (212.0 - 32.0) * 5.0 / 9.0;
-    double gain = 10000.0 * pow(1.055, 3) - 10000.0;
-    cout << fixed << setprecision(2) << c << " " << gain << "\\n";
+    printf("212 F = %.1f C\\n", F_TO_C(212.0));
     return 0;
 }`,
-        output: `212F = 100.00C
-Gain = USD 1742.41`,
-        interview: 'std::format avoids mutating global stream state (unlike std::setprecision), making formatting cleaner and thread-safe.'
+        output: `212 F = 100.0 C`,
+        interview: 'Constexpr user-defined literals replace error-prone C macros with type-safe, compile-time unit conversions.'
       },
       {
-        id: 'basic-scoped-init',
+        id: 'basic-compound-format',
         category: 'basic',
-        title: 'Scoped Init',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['if-init', 'structured-bindings', 'std-format'],
-        summary: 'Restrict temporary lookup iterators and status values strictly to the if/else block that consumes them.',
-        modernCode: `#include <format>
+        title: 'Compile-Time Finance',
+        standards: ['C++20'],
+        featureIds: ['constexpr-consteval', 'std-format', 'nodiscard-noexcept'],
+        summary: 'Compute compound growth with type-safe std::format output and [[nodiscard]] protection.',
+        modernCode: `#include <cmath>
+#include <format>
 #include <iostream>
-#include <map>
-#include <string>
+
+[[nodiscard]] double compound_amount(double principal, double rate, int years) noexcept {
+    return principal * std::pow(1.0 + rate, years);
+}
 
 int main() {
-    std::map<std::string, int> limits{{"retries", 3}, {"timeout_ms", 500}};
-
-    if (const auto [it, inserted] = limits.try_emplace("workers", 8); inserted) {
-        std::cout << std::format("Inserted {} = {}\\n", it->first, it->second);
-    } else {
-        std::cout << std::format("Existing {} = {}\\n", it->first, it->second);
-    }
+    const double total = compound_amount(1000.0, 0.05, 10);
+    std::cout << std::format("Final Balance: USD {:.2f}\\n", total);
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <map>
-using namespace std;
-
+        legacyCode: `#include <iomanip>
+#include <iostream>
+#include <cmath>
 int main() {
-    map<string, int> limits;
-    pair<map<string, int>::iterator, bool> res = limits.insert(make_pair("workers", 8));
-    if (res.second) cout << "Inserted " << res.first->second << endl;
+    std::cout << std::fixed << std::setprecision(2)
+              << "Final Balance: USD " << 1000.0 * std::pow(1.05, 10) << "\\n";
     return 0;
 }`,
-        output: `Inserted workers = 8`,
-        interview: 'Combining try_emplace with structured bindings and if-initializers avoids constructing unused values and keeps iterators tightly scoped.'
+        output: `Final Balance: USD 1628.89`,
+        interview: 'std::format validates format specifiers at compile time and never leaks sticky formatting flags like std::fixed across stream calls.'
       },
 
       // -------------------- 2. CONTROL FLOW (3) --------------------
       {
-        id: 'control-primes',
+        id: 'control-if-init',
+        category: 'control',
+        title: 'Scoped Map Lookup',
+        standards: ['C++17'],
+        featureIds: ['if-init', 'structured-bindings'],
+        summary: 'Limit iterator lifetime strictly to the if/else branch using C++17 if-initializers.',
+        modernCode: `#include <iostream>
+#include <string_view>
+#include <unordered_map>
+
+int main() {
+    const std::unordered_map<std::string_view, int> ports{{"http", 80}, {"https", 443}};
+
+    if (const auto it = ports.find("https"); it != ports.end()) {
+        const auto& [service, port] = *it;
+        std::cout << service << " -> " << port << '\\n';
+    } else {
+        std::cout << "Service not configured\\n";
+    }
+    return 0;
+}`,
+        legacyCode: `auto it = ports.find("https"); // Leaks iterator into enclosing scope
+if (it != ports.end()) {
+    std::cout << it->first << " -> " << it->second << '\\n';
+}`,
+        output: `https -> 443`,
+        interview: 'C++17 if-with-initializer keeps temporary iterators, lock guards, and optionals tightly scoped so they cannot be accidentally dereferenced later.'
+      },
+      {
+        id: 'control-prime-sieve',
         category: 'control',
         title: 'Lazy Prime Sieve',
         standards: ['C++20'],
         featureIds: ['ranges-views', 'constexpr-consteval', 'nodiscard-noexcept'],
-        summary: 'Stream prime numbers in [l, r] using a lazy iota/filter pipeline and an overflow-safe O(sqrt(n)) check.',
+        summary: 'Stream prime numbers in a range lazily using std::views::iota and std::views::filter.',
         modernCode: `#include <iostream>
 #include <ranges>
-#include <vector>
 
 [[nodiscard]] constexpr bool is_prime(int n) noexcept {
     if (n <= 1) return false;
@@ -1123,440 +1144,386 @@ int main() {
     return true;
 }
 
-[[nodiscard]] std::vector<int> primes_in_range(int l, int r) {
-    if (l > r) return {};
-    auto view = std::views::iota(l, r + 1) | std::views::filter(is_prime);
-    return {view.begin(), view.end()};
-}
-
 int main() {
-    for (int p : primes_in_range(10, 30)) std::cout << p << ' ';
+    for (int p : std::views::iota(10, 31) | std::views::filter(is_prime)) {
+        std::cout << p << ' ';
+    }
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <stdio.h>
-bool isPrime(int n) {
-    if (n <= 1) return false;
-    for (int i = 2; i < n; i++)
-        if (n % i == 0) return false;
-    return true;
-}
-int main() {
-    for (int i = 10; i <= 30; i++)
-        if (isPrime(i)) printf("%d ", i);
-    return 0;
+        legacyCode: `for (int i = 10; i <= 30; ++i) {
+    if (is_prime(i)) std::cout << i << ' ';
 }`,
-        output: `11 13 17 19 23 29`,
-        interview: 'Checking i <= n / i cuts complexity from O(n) to O(sqrt(n)) while avoiding signed integer overflow near INT_MAX.'
+        output: `11 13 17 19 23 29 `,
+        interview: 'i <= n / i avoids integer overflow near INT_MAX while cutting checks to O(sqrt(n)), and views compose lazily with zero heap allocations.'
       },
       {
-        id: 'control-gcd',
+        id: 'control-gcd-lcm',
         category: 'control',
-        title: 'Compile-Time GCD',
-        standards: ['C++17'],
-        featureIds: ['numeric-algos', 'constexpr-consteval'],
-        summary: 'Evaluate Greatest Common Divisor and overflow-safe LCM at compile time via <numeric>.',
+        title: 'GCD & LCM Math',
+        standards: ['C++17', 'C++20'],
+        featureIds: ['numeric-algos', 'constexpr-consteval', 'std-exchange'],
+        summary: 'Use standard constexpr std::gcd/std::lcm and std::exchange for clean iterative state updates.',
         modernCode: `#include <iostream>
 #include <numeric>
-
-int main() {
-    constexpr int a = 36, b = 60;
-    constexpr int g = std::gcd(a, b);
-    constexpr int l = std::lcm(a, b);
-
-    std::cout << "GCD = " << g << ", LCM = " << l << '\\n';
-    return 0;
-}`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int gcd(int a, int b) {
-    while (b != 0) { int t = b; b = a % b; a = t; }
-    return a;
-}
-int main() {
-    int g = gcd(36, 60);
-    cout << "GCD = " << g << ", LCM = " << (36 * 60) / g << endl;
-    return 0;
-}`,
-        output: `GCD = 12, LCM = 180`,
-        interview: 'Standard std::lcm divides before multiplying to prevent intermediate overflow that naive (a * b) / gcd(a, b) triggers.'
-      },
-      {
-        id: 'control-fib',
-        category: 'control',
-        title: 'Immediate Fibonacci',
-        standards: ['C++20'],
-        featureIds: ['constexpr-consteval', 'std-exchange', 'nodiscard-noexcept'],
-        summary: 'Force compile-time O(n) Fibonacci computation using consteval and std::exchange.',
-        modernCode: `#include <cstdint>
-#include <iostream>
 #include <utility>
 
-[[nodiscard]] consteval std::uint64_t fib_ct(int n) noexcept {
-    std::uint64_t a = 0, b = 1;
-    for (int i = 0; i < n; ++i) {
+int main() {
+    constexpr int g = std::gcd(36, 60);
+    constexpr int l = std::lcm(36, 60);
+    std::cout << "gcd=" << g << ", lcm=" << l << '\\n';
+
+    int a = 0, b = 1;
+    for (int i = 0; i < 6; ++i) {
+        std::cout << a << ' ';
         a = std::exchange(b, a + b);
     }
-    return a;
-}
-
-int main() {
-    constexpr auto f10 = fib_ct(10);
-    constexpr auto f50 = fib_ct(50);
-    std::cout << "F(10)=" << f10 << ", F(50)=" << f50 << '\\n';
+    std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-long long fib(int n) {
-    if (n <= 1) return n;
-    return fib(n - 1) + fib(n - 2); // Exponential O(2^n)
+        legacyCode: `int gcd(int a, int b) {
+    while (b != 0) { int t = b; b = a % b; a = t; }
+    return a;
 }`,
-        output: `F(10)=55, F(50)=12586269025`,
-        interview: 'Clearly distinguish constexpr (may run at compile time or runtime) from consteval (strictly compile-time immediate function).'
+        output: `gcd=12, lcm=180
+0 1 1 2 3 5 `,
+        interview: 'std::lcm divides before multiplying to reduce overflow risk, and std::exchange makes state transitions concise and bug-free.'
       },
 
       // -------------------- 3. FORMATTED OUTPUT (3) --------------------
       {
-        id: 'pattern-pyramid',
+        id: 'patterns-pyramid',
         category: 'patterns',
-        title: 'Centered Pyramid',
+        title: 'Aligned Pyramid',
         standards: ['C++20'],
         featureIds: ['std-format', 'ranges-views'],
-        summary: 'Render dynamically centered rows with std::format alignment specifiers instead of nested space loops.',
+        summary: 'Render centered pyramid rows using std::format dynamic width alignment instead of nested spacing loops.',
         modernCode: `#include <format>
 #include <iostream>
 #include <ranges>
 #include <string>
 
-void print_pyramid(int rows) {
-    const int width = 2 * rows - 1;
-    for (int i : std::views::iota(1, rows + 1)) {
-        std::cout << std::format("{:^{}}\\n", std::string(2 * i - 1, '*'), width);
-    }
-}
-
 int main() {
-    print_pyramid(4);
+    constexpr int rows = 4;
+    for (int r : std::views::iota(1, rows + 1)) {
+        const std::string stars(static_cast<size_t>(2 * r - 1), '*');
+        std::cout << std::format("{:^{}}\\n", stars, 2 * rows - 1);
+    }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int main() {
-    int rows = 4;
-    for (int i = 1; i <= rows; ++i) {
-        for (int s = 1; s <= rows - i; ++s) cout << " ";
-        for (int k = 1; k <= 2 * i - 1; ++k) cout << "*";
-        cout << "\\n";
-    }
-    return 0;
+        legacyCode: `for (int r = 1; r <= 4; ++r) {
+    for (int s = 0; s < 4 - r; ++s) std::cout << ' ';
+    for (int k = 0; k < 2 * r - 1; ++k) std::cout << '*';
+    std::cout << '\\n';
 }`,
         output: `   *   
   ***  
  ***** 
 *******`,
-        interview: 'Declarative alignment with std::format eliminates off-by-one whitespace loop bugs.'
+        interview: 'Dynamic width specifiers like {:^{}} in std::format replace error-prone nested padding loops with declarative alignment.'
       },
       {
-        id: 'pattern-reverse',
+        id: 'patterns-diamond',
         category: 'patterns',
-        title: 'Reversed Range',
-        standards: ['C++20', 'C++23'],
-        featureIds: ['ranges-views', 'std-print'],
-        summary: 'Traverse ascending and descending sequences safely using std::views::iota and std::views::reverse.',
-        modernCode: `#include <print>
-#include <ranges>
-#include <string>
+        title: 'Table Columns',
+        standards: ['C++20'],
+        featureIds: ['std-format', 'structured-bindings'],
+        summary: 'Format structured records into clean, fixed-width aligned columns with zero iostream manipulators.',
+        modernCode: `#include <array>
+#include <format>
+#include <iostream>
+#include <string_view>
+
+struct Metric { std::string_view name; double ms; };
 
 int main() {
-    for (int i : std::views::iota(1, 5) | std::views::reverse) {
-        std::println("{}", std::string(i, '#'));
+    constexpr std::array<Metric, 3> rows{{
+        {"Parser", 1.42}, {"Planner", 0.38}, {"Executor", 4.95}
+    }};
+    for (const auto& [name, ms] : rows) {
+        std::cout << std::format("{:<10} | {:>6.2f} ms\\n", name, ms);
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-using namespace std;
-
-int main() {
-    for (int i = 4; i >= 1; --i) {
-        for (int j = 0; j < i; ++j) cout << "#";
-        cout << "\\n";
-    }
-    return 0;
-}`,
-        output: `####
-###
-##
-#`,
-        interview: 'std::views::reverse avoids classic unsigned underflow bugs (e.g., for (size_t i = n; i >= 0; --i)).'
+        legacyCode: `std::cout << std::left << std::setw(10) << name
+          << " | " << std::right << std::setw(6) << std::fixed
+          << std::setprecision(2) << ms << " ms\\n";`,
+        output: `Parser     |   1.42 ms
+Planner    |   0.38 ms
+Executor   |   4.95 ms`,
+        interview: 'std::format alignment specifiers (<, ^, >) are self-contained per expression and keep code readable.'
       },
       {
-        id: 'pattern-grid',
+        id: 'patterns-pascal',
         category: 'patterns',
-        title: 'Tabular Grid',
+        title: 'Pascal Triangle',
         standards: ['C++20'],
         featureIds: ['std-format', 'ranges-views'],
-        summary: 'Print cleanly aligned multi-column tables using dynamic width specifiers in std::format.',
+        summary: 'Generate binomial coefficients per row using a clean integer recurrence and formatted output.',
         modernCode: `#include <format>
 #include <iostream>
 #include <ranges>
 
 int main() {
-    std::cout << std::format("{:<6} {:>6} {:>8}\\n", "N", "N^2", "N^3");
-    for (int n : std::views::iota(1, 5)) {
-        std::cout << std::format("{:<6} {:>6} {:>8}\\n", n, n * n, n * n * n);
+    constexpr int rows = 5;
+    for (int n : std::views::iota(0, rows)) {
+        int val = 1;
+        for (int k : std::views::iota(0, n + 1)) {
+            std::cout << std::format("{:>3}", val);
+            val = val * (n - k) / (k + 1);
+        }
+        std::cout << '\\n';
     }
     return 0;
 }`,
-        legacyCode: `#include <iostream>
-#include <iomanip>
-using namespace std;
-
-int main() {
-    cout << left << setw(6) << "N" << right << setw(6) << "N^2" << "\\n";
-    for (int n = 1; n <= 4; ++n)
-        cout << left << setw(6) << n << right << setw(6) << n * n << "\\n";
-    return 0;
+        legacyCode: `for (int n = 0; n < 5; ++n) {
+    int val = 1;
+    for (int k = 0; k <= n; ++k) {
+        printf("%3d", val);
+        val = val * (n - k) / (k + 1);
+    }
+    printf("\\n");
 }`,
-        output: `N         N^2      N^3
-1           1        1
-2           4        8
-3           9       27
-4          16       64`,
-        interview: 'Format specifiers like {:<6} and {:>8} keep column layout localized to one string instead of scattering setw/left/right manipulators.'
+        output: `  1
+  1  1
+  1  2  1
+  1  3  3  1
+  1  4  6  4  1`,
+        interview: 'Computing C(n, k+1) = C(n, k) * (n - k) / (k + 1) runs in O(1) extra space and avoids factorial overflow.'
       },
 
       // -------------------- 4. FUNCTIONS & TEMPLATES (3) --------------------
       {
-        id: 'func-fold',
+        id: 'func-fold-sum',
         category: 'functions',
-        title: 'Constrained Fold',
+        title: 'Variadic Fold Sum',
         standards: ['C++17', 'C++20'],
-        featureIds: ['fold-expressions', 'concepts', 'constexpr-consteval', 'nodiscard-noexcept'],
-        summary: 'Sum variadic numeric arguments in one compile-time fold expression constrained by a C++20 concept.',
+        featureIds: ['fold-expressions', 'concepts', 'constexpr-consteval'],
+        summary: 'Sum any number of arithmetic arguments at compile time using C++17 fold expressions.',
         modernCode: `#include <concepts>
 #include <iostream>
 
-template <typename T>
-concept Arithmetic = std::integral<T> || std::floating_point<T>;
-
-template <Arithmetic... Args>
+template <typename... Args>
+    requires (std::integral<Args> || ...) || (std::floating_point<Args> || ...)
 [[nodiscard]] constexpr auto sum_all(Args... args) noexcept {
     return (args + ... + 0);
 }
 
 int main() {
-    constexpr auto total = sum_all(10, 20, 30, 4.5);
+    constexpr auto total = sum_all(3, 7, 11, 21);
+    static_assert(total == 42);
     std::cout << "Total: " << total << '\\n';
     return 0;
 }`,
-        legacyCode: `double sum_all() { return 0; }
-template <typename T, typename... Args>
-double sum_all(T first, Args... rest) {
-    return first + sum_all(rest...);
-}`,
-        output: `Total: 64.5`,
-        interview: 'Fold expressions eliminate recursive template instantiations, while Concepts replace SFINAE with crisp compile-time errors.'
+        legacyCode: `// C++11 recursive variadic template boilerplate
+int sum_all() { return 0; }
+template <typename T, typename... Rest>
+auto sum_all(T first, Rest... rest) { return first + sum_all(rest...); }`,
+        output: `Total: 42`,
+        interview: 'Binary fold expressions like (args + ... + 0) handle empty packs safely and compile faster than recursive template instantiations.'
       },
       {
-        id: 'func-reverse',
+        id: 'func-concept-clamp',
         category: 'functions',
-        title: 'Zero-Copy Reverse',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['string-view', 'ranges-algos', 'nodiscard-noexcept'],
-        summary: 'Accept read-only input via std::string_view and produce a reversed copy using std::ranges::reverse.',
-        modernCode: `#include <algorithm>
+        title: 'Constrained Template',
+        standards: ['C++20'],
+        featureIds: ['concepts', 'nodiscard-noexcept'],
+        summary: 'Constrain generic numeric helpers with C++20 concepts for crystal-clear compiler errors.',
+        modernCode: `#include <concepts>
 #include <iostream>
-#include <string>
-#include <string_view>
 
-[[nodiscard]] std::string reversed_copy(std::string_view sv) {
-    std::string out{sv};
-    std::ranges::reverse(out);
-    return out;
+template <typename T>
+concept Numeric = std::integral<T> || std::floating_point<T>;
+
+template <Numeric T>
+[[nodiscard]] constexpr T clamp_range(T v, T lo, T hi) noexcept {
+    return v < lo ? lo : (v > hi ? hi : v);
 }
 
 int main() {
-    std::cout << reversed_copy("Modern C++20") << '\\n';
+    std::cout << clamp_range(120, 0, 100) << ", "
+              << clamp_range(-2.5, 0.0, 1.0) << '\\n';
     return 0;
 }`,
-        legacyCode: `void reverseRec(std::string& s, int l, int r) {
-    if (l >= r) return;
-    std::swap(s[l], s[r]);
-    reverseRec(s, l + 1, r - 1);
-}`,
-        output: `02++C nredoM`,
-        interview: 'Prefer std::string_view for non-owning input parameters and avoid recursion for linear string algorithms to prevent stack overflow.'
+        legacyCode: `template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+T clamp_range(T v, T lo, T hi) { return v < lo ? lo : (v > hi ? hi : v); }`,
+        output: `100, 0`,
+        interview: 'C++20 concepts replace arcane SFINAE std::enable_if traits with readable, self-documenting type requirements.'
       },
       {
         id: 'func-if-constexpr',
         category: 'functions',
         title: 'Compile-Time Dispatch',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['if-constexpr', 'concepts', 'nodiscard-noexcept'],
-        summary: 'Branch on type traits at compile time inside a single template function without SFINAE overloads.',
+        standards: ['C++17'],
+        featureIds: ['if-constexpr', 'nodiscard-noexcept'],
+        summary: 'Select type-specific logic at compile time while discarding invalid branches cleanly.',
         modernCode: `#include <cmath>
-#include <concepts>
 #include <iostream>
 #include <type_traits>
 
 template <typename T>
-requires (std::integral<T> || std::floating_point<T>)
-[[nodiscard]] bool is_close_zero(T val) noexcept {
-    if constexpr (std::is_integral_v<T>) {
-        return val == 0;
+[[nodiscard]] bool nearly_equal(T a, T b) noexcept {
+    if constexpr (std::is_floating_point_v<T>) {
+        return std::fabs(a - b) < static_cast<T>(1e-6);
     } else {
-        return std::abs(val) < static_cast<T>(1e-9);
+        return a == b;
     }
 }
 
 int main() {
     std::cout << std::boolalpha
-              << is_close_zero(0) << ", "
-              << is_close_zero(1e-12) << '\\n';
+              << nearly_equal(10, 10) << ", "
+              << nearly_equal(0.1 + 0.2, 0.3) << '\\n';
     return 0;
 }`,
-        legacyCode: `// Required two separate SFINAE overloads with std::enable_if
-template <typename T>
-typename std::enable_if<std::is_integral<T>::value, bool>::type
-is_close_zero(T val) { return val == 0; }`,
+        legacyCode: `// Required separate tag-dispatched overloads for integral vs floating-point types`,
         output: `true, true`,
-        interview: 'if constexpr discards the untaken branch at compile time, keeping generic logic linear and readable.'
+        interview: 'if constexpr discards the untaken branch during instantiation, eliminating tag-dispatching boilerplate with zero runtime cost.'
       },
 
       // -------------------- 5. ARRAYS & VIEWS (3) --------------------
       {
-        id: 'array-minmax',
+        id: 'arrays-span-slice',
         category: 'arrays',
-        title: 'Span Min-Max',
+        title: 'Non-Owning Span Slice',
         standards: ['C++20'],
-        featureIds: ['std-span', 'ranges-algos', 'structured-bindings'],
-        summary: 'Compute min, max, and average over any contiguous container using std::span and std::ranges::minmax_element.',
-        modernCode: `#include <algorithm>
-#include <array>
+        featureIds: ['std-span', 'numeric-algos', 'nodiscard-noexcept'],
+        summary: 'Accept C arrays, std::array, or std::vector uniformly with bounds-aware std::span.',
+        modernCode: `#include <array>
 #include <iostream>
-#include <numeric>
-#include <span>
-
-void summarize(std::span<const int> data) {
-    if (data.empty()) return;
-    const auto [min_it, max_it] = std::ranges::minmax_element(data);
-    const double avg = std::accumulate(data.begin(), data.end(), 0.0) / data.size();
-    std::cout << "Min=" << *min_it << " Max=" << *max_it << " Avg=" << avg << '\\n';
-}
-
-int main() {
-    constexpr std::array nums{12, 45, 7, 89, 23};
-    summarize(nums);
-    return 0;
-}`,
-        legacyCode: `void summarize(const int arr[], int n) {
-    int mn = arr[0], mx = arr[0], sum = 0;
-    for (int i = 0; i < n; ++i) {
-        if (arr[i] < mn) mn = arr[i];
-        if (arr[i] > mx) mx = arr[i];
-        sum += arr[i];
-    }
-}`,
-        output: `Min=7 Max=89 Avg=35.2`,
-        interview: 'std::span eliminates C-style (pointer, length) parameter pairs and works with C arrays, std::array, and std::vector alike.'
-      },
-      {
-        id: 'array-equal',
-        category: 'arrays',
-        title: 'Range Equality',
-        standards: ['C++20'],
-        featureIds: ['std-span', 'ranges-algos', 'nodiscard-noexcept'],
-        summary: 'Compare heterogeneous contiguous containers safely in one call with std::ranges::equal.',
-        modernCode: `#include <algorithm>
-#include <array>
-#include <iostream>
-#include <span>
-#include <vector>
-
-[[nodiscard]] bool same_elements(std::span<const int> a, std::span<const int> b) noexcept {
-    return std::ranges::equal(a, b);
-}
-
-int main() {
-    constexpr std::array a{1, 2, 3, 4};
-    const std::vector b{1, 2, 3, 4};
-    std::cout << std::boolalpha << same_elements(a, b) << '\\n';
-    return 0;
-}`,
-        legacyCode: `bool areEqual(const int a[], int n, const int b[], int m) {
-    if (n != m) return false;
-    for (int i = 0; i < n; ++i)
-        if (a[i] != b[i]) return false;
-    return true;
-}`,
-        output: `true`,
-        interview: 'std::ranges::equal checks sizes first for sized ranges and can optimize down to memcmp for trivially copyable types.'
-      },
-      {
-        id: 'array-prefix',
-        category: 'arrays',
-        title: 'Prefix Sum',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['std-span', 'numeric-algos'],
-        summary: 'Compute running cumulative totals cleanly with std::inclusive_scan.',
-        modernCode: `#include <iostream>
 #include <numeric>
 #include <span>
 #include <vector>
 
-std::vector<int> prefix_sums(std::span<const int> in) {
-    std::vector<int> out(in.size());
-    std::inclusive_scan(in.begin(), in.end(), out.begin());
-    return out;
+[[nodiscard]] int sum_view(std::span<const int> data) noexcept {
+    return std::accumulate(data.begin(), data.end(), 0);
 }
 
 int main() {
-    for (int v : prefix_sums(std::vector{3, 1, 4, 1, 5})) {
-        std::cout << v << ' ';
-    }
+    const std::array<int, 5> arr{2, 4, 6, 8, 10};
+    const std::vector<int> vec{1, 3, 5, 7};
+    std::cout << "Subspan sum: " << sum_view(std::span{arr}.subspan(1, 3)) << '\\n';
+    std::cout << "Vector sum:  " << sum_view(vec) << '\\n';
+    return 0;
+}`,
+        legacyCode: `int sum_view(const int* ptr, size_t len) {
+    int s = 0;
+    for (size_t i = 0; i < len; ++i) s += ptr[i];
+    return s;
+}`,
+        output: `Subspan sum: 18
+Vector sum:  16`,
+        interview: 'std::span replaces raw (pointer, length) parameter pairs, preventing decay bugs and enabling O(1) subspan slicing.'
+      },
+      {
+        id: 'arrays-prefix-scan',
+        category: 'arrays',
+        title: 'Prefix Sum Scan',
+        standards: ['C++17'],
+        featureIds: ['numeric-algos', 'std-span'],
+        summary: 'Build running totals declaratively with std::inclusive_scan.',
+        modernCode: `#include <array>
+#include <iostream>
+#include <numeric>
+
+int main() {
+    constexpr std::array<int, 5> deltas{3, 1, 4, 1, 5};
+    std::array<int, 5> prefix{};
+    std::inclusive_scan(deltas.begin(), deltas.end(), prefix.begin());
+
+    for (int v : prefix) std::cout << v << ' ';
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `vector<int> out(in.size());
-int acc = 0;
-for (size_t i = 0; i < in.size(); ++i) {
-    acc += in[i];
-    out[i] = acc;
+        legacyCode: `int running = 0;
+for (size_t i = 0; i < 5; ++i) {
+    running += deltas[i];
+    prefix[i] = running;
 }`,
-        output: `3 4 8 9 14`,
-        interview: 'std::inclusive_scan communicates intent immediately and can be parallelized by adding std::execution::par.'
+        output: `3 4 8 9 14 `,
+        interview: 'std::inclusive_scan expresses prefix-sum intent clearly and supports C++17 parallel execution policies out of the box.'
+      },
+      {
+        id: 'arrays-minmax',
+        category: 'arrays',
+        title: 'Range Min/Max Pair',
+        standards: ['C++20'],
+        featureIds: ['ranges-algos', 'structured-bindings'],
+        summary: 'Find both minimum and maximum elements in a single pass with std::ranges::minmax.',
+        modernCode: `#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    constexpr std::array<int, 6> temps{19, 24, 15, 31, 22, 28};
+    const auto [lo, hi] = std::ranges::minmax(temps);
+    std::cout << "Min: " << lo << ", Max: " << hi << '\\n';
+    return 0;
+}`,
+        legacyCode: `int lo = temps[0], hi = temps[0];
+for (size_t i = 1; i < 6; ++i) {
+    if (temps[i] < lo) lo = temps[i];
+    if (temps[i] > hi) hi = temps[i];
+}`,
+        output: `Min: 15, Max: 31`,
+        interview: 'std::ranges::minmax computes both bounds in at most 3N/2 comparisons (fewer than separate min and max passes).'
       },
 
       // -------------------- 6. MATRICES (3) --------------------
       {
+        id: 'matrix-flat-buffer',
+        category: 'matrix',
+        title: 'Flat-Buffer Matrix',
+        standards: ['C++20'],
+        featureIds: ['std-span', 'nodiscard-noexcept'],
+        summary: 'Store 2D matrix data in a single cache-friendly contiguous std::vector instead of vector-of-vectors.',
+        modernCode: `#include <iostream>
+#include <vector>
+
+class Matrix {
+public:
+    Matrix(size_t r, size_t c) : rows_(r), cols_(c), data_(r * c, 0) {}
+    [[nodiscard]] int& at(size_t r, size_t c) noexcept { return data_[r * cols_ + c]; }
+    [[nodiscard]] int at(size_t r, size_t c) const noexcept { return data_[r * cols_ + c]; }
+    [[nodiscard]] size_t rows() const noexcept { return rows_; }
+    [[nodiscard]] size_t cols() const noexcept { return cols_; }
+private:
+    size_t rows_, cols_;
+    std::vector<int> data_;
+};
+
+int main() {
+    Matrix m(2, 3);
+    m.at(0, 1) = 7; m.at(1, 2) = 9;
+    std::cout << "m(0,1)=" << m.at(0, 1) << ", m(1,2)=" << m.at(1, 2) << '\\n';
+    return 0;
+}`,
+        legacyCode: `int** mat = new int*[rows]; // Fragmented heap + manual nested delete[]!
+for (int i = 0; i < rows; ++i) mat[i] = new int[cols];`,
+        output: `m(0,1)=7, m(1,2)=9`,
+        interview: 'A flat 1D std::vector avoids pointer chasing and heap fragmentation, dramatically improving CPU L1/L2 cache locality.'
+      },
+      {
         id: 'matrix-transpose',
         category: 'matrix',
-        title: 'Constexpr Transpose',
+        title: 'Matrix Transpose',
         standards: ['C++20'],
-        featureIds: ['constexpr-consteval', 'ranges-views', 'nodiscard-noexcept'],
-        summary: 'Transpose a fixed-size 2D matrix at compile time with dimension-checked type aliases.',
+        featureIds: ['constexpr-consteval', 'ranges-views'],
+        summary: 'Transpose a fixed-size std::array matrix at compile time with zero heap allocations.',
         modernCode: `#include <array>
 #include <iostream>
-#include <ranges>
 
-template <std::size_t R, std::size_t C>
-using Matrix = std::array<std::array<int, C>, R>;
-
-template <std::size_t R, std::size_t C>
-[[nodiscard]] constexpr Matrix<C, R> transpose(const Matrix<R, C>& m) noexcept {
-    Matrix<C, R> res{};
-    for (std::size_t r : std::views::iota(std::size_t{0}, R))
-        for (std::size_t c : std::views::iota(std::size_t{0}, C))
-            res[c][r] = m[r][c];
-    return res;
+template <size_t R, size_t C>
+constexpr auto transpose(const std::array<std::array<int, C>, R>& m) noexcept {
+    std::array<std::array<int, R>, C> out{};
+    for (size_t r = 0; r < R; ++r)
+        for (size_t c = 0; c < C; ++c)
+            out[c][r] = m[r][c];
+    return out;
 }
 
 int main() {
-    constexpr Matrix<2, 3> m{{{1, 2, 3}, {4, 5, 6}}};
+    constexpr std::array<std::array<int, 3>, 2> m{{{1, 2, 3}, {4, 5, 6}}};
     constexpr auto t = transpose(m);
     for (const auto& row : t) {
         for (int v : row) std::cout << v << ' ';
@@ -1564,710 +1531,573 @@ int main() {
     }
     return 0;
 }`,
-        legacyCode: `int m[2][3] = {{1,2,3},{4,5,6}}, t[3][2];
-for (int i = 0; i < 2; ++i)
-    for (int j = 0; j < 3; ++j)
-        t[j][i] = m[i][j];`,
+        legacyCode: `int t[3][2];
+for (int r = 0; r < 2; ++r)
+    for (int c = 0; c < 3; ++c) t[c][r] = m[r][c];`,
         output: `1 4 
 2 5 
-3 6`,
-        interview: 'Encoding dimensions in the type (Matrix<R, C>) catches size mismatches at compile time.'
+3 6 `,
+        interview: 'Returning std::array by value is constexpr-compatible and benefits from guaranteed Copy Elision (NRVO) in C++17+.'
       },
       {
-        id: 'matrix-rotate',
+        id: 'matrix-trace',
         category: 'matrix',
-        title: 'In-Place Rotate',
+        title: 'Diagonal Trace',
         standards: ['C++20'],
-        featureIds: ['ranges-algos', 'std-swap'],
-        summary: 'Rotate an N×N matrix 90° clockwise in O(1) extra space via transpose + row reverse.',
-        modernCode: `#include <algorithm>
+        featureIds: ['ranges-views', 'constexpr-consteval'],
+        summary: 'Compute primary and secondary diagonal sums cleanly over a square matrix.',
+        modernCode: `#include <array>
 #include <iostream>
-#include <utility>
-#include <vector>
-
-void rotate_90_cw(std::vector<std::vector<int>>& m) {
-    for (std::size_t i = 0; i < m.size(); ++i)
-        for (std::size_t j = i + 1; j < m.size(); ++j)
-            std::swap(m[i][j], m[j][i]);
-
-    for (auto& row : m) std::ranges::reverse(row);
-}
+#include <ranges>
 
 int main() {
-    std::vector<std::vector<int>> mat{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
-    rotate_90_cw(mat);
-    for (const auto& row : mat) {
-        for (int v : row) std::cout << v << ' ';
-        std::cout << '\\n';
+    constexpr std::array<std::array<int, 3>, 3> mat{{
+        {1, 2, 3}, {4, 5, 6}, {7, 8, 9}
+    }};
+    int primary = 0, secondary = 0;
+    for (size_t i : std::views::iota(size_t{0}, mat.size())) {
+        primary += mat[i][i];
+        secondary += mat[i][mat.size() - 1 - i];
     }
+    std::cout << "Primary=" << primary << ", Secondary=" << secondary << '\\n';
     return 0;
 }`,
-        legacyCode: `// Manual 4-way index rotation is notoriously error-prone
-for (int i = 0; i < n; ++i)
-    for (int j = 0; j < n / 2; ++j) {
-        int tmp = m[i][j]; m[i][j] = m[i][n-1-j]; m[i][n-1-j] = tmp;
-    }`,
-        output: `7 4 1 
-8 5 2 
-9 6 3`,
-        interview: 'Decomposing 90° rotation into Transpose + std::ranges::reverse is clean, O(1) space, and avoids index arithmetic bugs.'
-      },
-      {
-        id: 'matrix-flat',
-        category: 'matrix',
-        title: 'Flat 2D View',
-        standards: ['C++20'],
-        featureIds: ['std-span', 'constexpr-consteval'],
-        summary: 'Store a 2D grid in a single cache-friendly contiguous buffer and expose row slices via std::span.',
-        modernCode: `#include <iostream>
-#include <span>
-#include <vector>
-
-class FlatGrid {
-public:
-    FlatGrid(std::size_t r, std::size_t c, std::vector<int> data)
-        : rows_(r), cols_(c), data_(std::move(data)) {}
-
-    [[nodiscard]] std::span<const int> row(std::size_t r) const noexcept {
-        return std::span{data_}.subspan(r * cols_, cols_);
-    }
-
-private:
-    std::size_t rows_, cols_;
-    std::vector<int> data_;
-};
-
-int main() {
-    FlatGrid grid{2, 3, {10, 20, 30, 40, 50, 60}};
-    for (int v : grid.row(1)) std::cout << v << ' ';
-    std::cout << '\\n';
-    return 0;
+        legacyCode: `for (int i = 0; i < 3; ++i) {
+    primary += mat[i][i];
+    secondary += mat[i][2 - i];
 }`,
-        legacyCode: `// vector<vector<int>> causes N+1 heap allocations and poor cache locality
-vector<vector<int>> grid(2, vector<int>(3));`,
-        output: `40 50 60`,
-        interview: 'A flat 1D std::vector (or C++23 std::mdspan) gives a single contiguous allocation and far better CPU cache locality than vector<vector<T>>.'
+        output: `Primary=15, Secondary=15`,
+        interview: 'Deriving bounds from mat.size() instead of hardcoded magic numbers prevents out-of-bounds bugs when matrix dimensions change.'
       },
 
       // -------------------- 7. MEMORY & OWNERSHIP (3) --------------------
       {
-        id: 'ptr-smart',
+        id: 'pointers-raii-unique',
         category: 'pointers',
-        title: 'RAII Ownership',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['smart-pointers', 'move-semantics'],
-        summary: 'Express exclusive and shared heap ownership explicitly with std::unique_ptr and std::shared_ptr.',
+        title: 'Unique Resource RAII',
+        standards: ['C++17'],
+        featureIds: ['smart-pointers', 'nodiscard-noexcept'],
+        summary: 'Manage heap objects with std::unique_ptr and std::make_unique for zero-overhead RAII safety.',
         modernCode: `#include <iostream>
 #include <memory>
 #include <string>
 
-struct Resource {
-    std::string name;
-    explicit Resource(std::string n) : name(std::move(n)) {
-        std::cout << "Acquired: " << name << '\\n';
+struct Session {
+    std::string id;
+    explicit Session(std::string s) : id(std::move(s)) {
+        std::cout << "Opened " << id << '\\n';
     }
-    ~Resource() { std::cout << "Released: " << name << '\\n'; }
+    ~Session() { std::cout << "Closed " << id << '\\n'; }
 };
 
 int main() {
-    auto db = std::make_unique<Resource>("DBConn");
-    auto cache1 = std::make_shared<Resource>("Cache");
-    auto cache2 = cache1;
-    std::cout << "Cache refs: " << cache1.use_count() << '\\n';
-    return 0;
+    auto s = std::make_unique<Session>("auth-01");
+    std::cout << "Active: " << s->id << '\\n';
+    return 0; // Automatically destroyed here
 }`,
-        legacyCode: `Resource* db = new Resource("DBConn");
-// Any early return or exception leaks db!
-delete db;`,
-        output: `Acquired: DBConn
-Acquired: Cache
-Cache refs: 2
-Released: Cache
-Released: DBConn`,
-        interview: 'Default to stack allocation; if heap is needed, use std::unique_ptr; only reach for std::shared_ptr when ownership is genuinely shared.'
+        legacyCode: `Session* s = new Session("auth-01");
+// If an exception throws before delete, memory leaks!
+delete s;`,
+        output: `Opened auth-01
+Active: auth-01
+Closed auth-01`,
+        interview: 'std::unique_ptr has zero size or speed overhead over a raw pointer while guaranteeing deterministic, exception-safe cleanup.'
       },
       {
-        id: 'ptr-pimpl',
+        id: 'pointers-move-ownership',
+        category: 'pointers',
+        title: 'Move-Only Ownership',
+        standards: ['C++17'],
+        featureIds: ['move-semantics', 'smart-pointers'],
+        summary: 'Transfer exclusive resource ownership explicitly across function boundaries with std::move.',
+        modernCode: `#include <iostream>
+#include <memory>
+#include <utility>
+
+struct Packet { int seq; };
+
+void consume(std::unique_ptr<Packet> pkt) {
+    std::cout << "Consumed seq #" << pkt->seq << '\\n';
+}
+
+int main() {
+    auto pkt = std::make_unique<Packet>(Packet{42});
+    consume(std::move(pkt));
+    std::cout << "Source null? " << std::boolalpha << (pkt == nullptr) << '\\n';
+    return 0;
+}`,
+        legacyCode: `void consume(Packet* pkt) { /* Who owns and deletes pkt? Unclear! */ }`,
+        output: `Consumed seq #42
+Source null? true`,
+        interview: 'Taking std::unique_ptr<T> by value makes ownership transfer self-documenting and compiler-enforced at the call site.'
+      },
+      {
+        id: 'pointers-pimpl',
         category: 'pointers',
         title: 'PIMPL Firewall',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['pimpl', 'smart-pointers', 'move-semantics'],
+        standards: ['C++17'],
+        featureIds: ['pimpl', 'smart-pointers'],
         summary: 'Decouple public headers from private implementation details using std::unique_ptr<Impl>.',
         modernCode: `#include <iostream>
 #include <memory>
 #include <string>
 
-class Widget {
+class Engine {
 public:
-    explicit Widget(std::string title);
-    ~Widget();
-    Widget(Widget&&) noexcept;
-    Widget& operator=(Widget&&) noexcept;
-    void render() const;
+    Engine();
+    ~Engine();
+    void start() const;
 private:
     struct Impl;
-    std::unique_ptr<Impl> pimpl_;
+    std::unique_ptr<Impl> impl_;
 };
 
-struct Widget::Impl { std::string title; };
-Widget::Widget(std::string t) : pimpl_(std::make_unique<Impl>(std::move(t))) {}
-Widget::~Widget() = default;
-Widget::Widget(Widget&&) noexcept = default;
-Widget& Widget::operator=(Widget&&) noexcept = default;
-void Widget::render() const { std::cout << "Render: " << pimpl_->title << '\\n'; }
+struct Engine::Impl { std::string version = "v2.4"; };
+Engine::Engine() : impl_(std::make_unique<Impl>()) {}
+Engine::~Engine() = default;
+void Engine::start() const { std::cout << "Engine " << impl_->version << " online\\n"; }
 
 int main() {
-    Widget w{"Telemetry"};
-    w.render();
+    Engine e;
+    e.start();
     return 0;
 }`,
-        legacyCode: `struct WidgetImpl;
-struct Widget { WidgetImpl* pimpl; };
-// Manual create_widget() / destroy_widget() prone to leaks.`,
-        output: `Render: Telemetry`,
-        interview: 'Always define ~Widget() = default in the .cpp file where Impl is complete, otherwise std::unique_ptr cannot delete the incomplete type.'
-      },
-      {
-        id: 'ptr-callback',
-        category: 'pointers',
-        title: 'Invocable Callback',
-        standards: ['C++20'],
-        featureIds: ['invocable-lambdas', 'concepts'],
-        summary: 'Accept stateful callbacks with zero heap allocation using templated std::invocable constraints.',
-        modernCode: `#include <concepts>
-#include <iostream>
-#include <vector>
-
-template <std::invocable<int> Callback>
-void for_each_item(const std::vector<int>& items, Callback&& cb) {
-    for (int x : items) cb(x);
-}
-
-int main() {
-    int factor = 3;
-    for_each_item({2, 4, 6}, [factor](int x) {
-        std::cout << x * factor << ' ';
-    });
-    std::cout << '\\n';
-    return 0;
-}`,
-        legacyCode: `// Raw function pointers cannot capture local state
-void process(const int* arr, int n, void (*cb)(int)) {
-    for (int i = 0; i < n; ++i) cb(arr[i]);
-}`,
-        output: `6 12 18`,
-        interview: 'Use templated std::invocable on hot paths for full inlining; use std::function only when storing heterogeneous callbacks in a container.'
+        legacyCode: `// Exposing private third-party headers in public .hpp forces full project rebuilds`,
+        output: `Engine v2.4 online`,
+        interview: 'PIMPL preserves ABI stability and cuts compile times; remember to define the destructor where Impl is complete.'
       },
 
       // -------------------- 8. STRINGS & PARSING (3) --------------------
       {
-        id: 'str-palindrome',
+        id: 'strings-split-view',
         category: 'strings',
-        title: 'Zero-Alloc Palindrome',
+        title: 'Zero-Copy Split View',
         standards: ['C++20'],
-        featureIds: ['string-view', 'ranges-views', 'ranges-algos', 'constexpr-consteval'],
-        summary: 'Verify palindromes at compile time with zero allocations by comparing a view against its reverse.',
-        modernCode: `#include <algorithm>
-#include <iostream>
+        featureIds: ['string-view', 'ranges-views'],
+        summary: 'Tokenize delimited text lazily with std::views::split without allocating substrings.',
+        modernCode: `#include <iostream>
 #include <ranges>
 #include <string_view>
 
-[[nodiscard]] constexpr bool is_palindrome(std::string_view sv) noexcept {
-    return std::ranges::equal(sv, sv | std::views::reverse);
-}
-
 int main() {
-    static_assert(is_palindrome("racecar"));
-    std::cout << std::boolalpha
-              << is_palindrome("level") << ", "
-              << is_palindrome("modern") << '\\n';
-    return 0;
-}`,
-        legacyCode: `bool isPalindrome(std::string s) {
-    std::string rev = s; // Extra heap allocation + copy
-    std::reverse(rev.begin(), rev.end());
-    return s == rev;
-}`,
-        output: `true, false`,
-        interview: 'Combining std::string_view with std::views::reverse achieves O(1) space and zero heap allocations.'
-      },
-      {
-        id: 'str-split',
-        category: 'strings',
-        title: 'Lazy Split',
-        standards: ['C++20'],
-        featureIds: ['ranges-views', 'string-view', 'ranges-algos'],
-        summary: 'Tokenize delimited strings lazily with std::views::split and safe unsigned-char case conversion.',
-        modernCode: `#include <algorithm>
-#include <cctype>
-#include <iostream>
-#include <ranges>
-#include <string>
-#include <string_view>
-
-int main() {
-    constexpr std::string_view csv = "cpp17,cpp20,cpp23";
-    for (auto&& part : csv | std::views::split(',')) {
-        std::string token(part.begin(), part.end());
-        std::ranges::transform(token, token.begin(), [](unsigned char c) {
-            return static_cast<char>(std::toupper(c));
-        });
-        std::cout << '[' << token << "] ";
+    constexpr std::string_view csv = "alpha,beta,gamma";
+    for (const auto part : csv | std::views::split(',')) {
+        std::cout << '[' << std::string_view(part.begin(), part.end()) << "] ";
     }
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `stringstream ss("cpp17,cpp20,cpp23");
-string tok;
-while (getline(ss, tok, ',')) {
-    for (char& c : tok) c = toupper(c); // UB if char is negative!
-}`,
-        output: `[CPP17] [CPP20] [CPP23]`,
-        interview: 'Always cast char to unsigned char before calling <cctype> functions like std::toupper to avoid Undefined Behavior on negative chars.'
+        legacyCode: `std::stringstream ss(str);
+std::string token;
+while (std::getline(ss, token, ',')) { /* Allocates std::string per token */ }`,
+        output: `[alpha] [beta] [gamma] `,
+        interview: 'std::string_view + std::views::split parses tokens directly over the original buffer with zero heap allocations.'
       },
       {
-        id: 'str-from-chars',
+        id: 'strings-charconv',
         category: 'strings',
-        title: 'Fast Number Parse',
+        title: 'Fast charconv Parse',
         standards: ['C++17'],
-        featureIds: ['charconv', 'string-view', 'std-optional', 'nodiscard-noexcept'],
-        summary: 'Parse integers directly from std::string_view without exceptions, locales, or heap allocations.',
+        featureIds: ['charconv', 'string-view', 'structured-bindings'],
+        summary: 'Parse integers from string slices with zero allocations, no locale overhead, and no exceptions.',
         modernCode: `#include <charconv>
 #include <iostream>
-#include <optional>
 #include <string_view>
 
-[[nodiscard]] std::optional<int> parse_int(std::string_view sv) noexcept {
-    int value{};
-    const auto* last = sv.data() + sv.size();
-    const auto [ptr, ec] = std::from_chars(sv.data(), last, value);
-    if (ec == std::errc{} && ptr == last) return value;
-    return std::nullopt;
+int main() {
+    constexpr std::string_view raw = "8080";
+    int port{};
+    const auto [ptr, ec] = std::from_chars(raw.data(), raw.data() + raw.size(), port);
+
+    if (ec == std::errc{} && ptr == raw.data() + raw.size()) {
+        std::cout << "Parsed port: " << port << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `int port = std::stoi(std::string(raw)); // Allocates, uses locale, throws on error`,
+        output: `Parsed port: 8080`,
+        interview: 'std::from_chars is locale-independent, noexcept, and works directly on non-null-terminated string_view buffers.'
+      },
+      {
+        id: 'strings-palindrome',
+        category: 'strings',
+        title: 'Palindrome Range Check',
+        standards: ['C++20'],
+        featureIds: ['string-view', 'ranges-algos', 'ranges-views'],
+        summary: 'Check palindromes declaratively by comparing a string_view with std::views::reverse.',
+        modernCode: `#include <algorithm>
+#include <iostream>
+#include <ranges>
+#include <string_view>
+
+[[nodiscard]] constexpr bool is_palindrome(std::string_view s) noexcept {
+    return std::ranges::equal(s, s | std::views::reverse);
 }
 
 int main() {
-    std::cout << "Valid:   " << parse_int("4096").value_or(-1) << '\\n';
-    std::cout << "Invalid: " << parse_int("42px").value_or(-1) << '\\n';
+    static_assert(is_palindrome("level"));
+    std::cout << std::boolalpha << is_palindrome("level") << ", "
+              << is_palindrome("modern") << '\\n';
     return 0;
 }`,
-        legacyCode: `// std::stoi allocates a std::string, uses locale, and throws exceptions
-try {
-    int v = std::stoi(std::string(sv));
-} catch (...) {}`,
-        output: `Valid:   4096
-Invalid: -1`,
-        interview: 'Checking ptr == last ensures trailing characters like "42px" are rejected rather than partially parsed.'
+        legacyCode: `bool ok = true;
+for (size_t i = 0; i < s.size() / 2; ++i)
+    if (s[i] != s[s.size() - 1 - i]) ok = false;`,
+        output: `true, false`,
+        interview: 'std::views::reverse creates a lazy reversed view in O(1) without copying or mutating the underlying string.'
       },
 
       // -------------------- 9. TYPES & OOP (3) --------------------
       {
-        id: 'oop-projection',
+        id: 'oop-designated-config',
         category: 'oop',
-        title: 'Projection Sort',
+        title: 'Designated Config',
         standards: ['C++20'],
-        featureIds: ['designated-init', 'spaceship-op', 'ranges-algos', 'structured-bindings'],
-        summary: 'Construct aggregates with designated initializers and sort structs directly by member projection.',
-        modernCode: `#include <algorithm>
-#include <compare>
-#include <iostream>
-#include <string>
-#include <vector>
+        featureIds: ['designated-init', 'string-view'],
+        summary: 'Construct configuration structs with named fields for self-documenting call sites.',
+        modernCode: `#include <iostream>
+#include <string_view>
 
-struct Record {
-    std::string name;
-    double score;
-    auto operator<=>(const Record&) const = default;
+struct ServerConfig {
+    std::string_view host = "127.0.0.1";
+    int port = 8080;
+    bool tls = true;
 };
 
 int main() {
-    std::vector<Record> list{
-        {.name = "Aarav", .score = 3.7},
-        {.name = "Meera", .score = 3.95},
-        {.name = "Kabir", .score = 3.8}
-    };
-
-    std::ranges::sort(list, std::ranges::greater{}, &Record::score);
-    for (const auto& [name, score] : list) {
-        std::cout << name << ": " << score << '\\n';
-    }
+    constexpr ServerConfig cfg{.host = "api.internal", .port = 443, .tls = true};
+    std::cout << cfg.host << ':' << cfg.port << " tls=" << std::boolalpha << cfg.tls << '\\n';
     return 0;
 }`,
-        legacyCode: `bool cmp(const Record& a, const Record& b) { return a.score > b.score; }
-std::sort(list.begin(), list.end(), cmp);`,
-        output: `Meera: 3.95
-Kabir: 3.8
-Aarav: 3.7`,
-        interview: 'Range projections (&Record::score) eliminate one-off comparator lambdas and keep sort calls declarative.'
+        legacyCode: `ServerConfig cfg("api.internal", 443, true); // Hard to tell what 'true' means`,
+        output: `api.internal:443 tls=true`,
+        interview: 'C++20 designated initializers prevent boolean-flag confusion and enforce member declaration order at compile time.'
       },
       {
-        id: 'oop-singleton',
+        id: 'oop-spaceship',
+        category: 'oop',
+        title: 'Spaceship Comparison',
+        standards: ['C++20'],
+        featureIds: ['spaceship-op', 'constexpr-consteval'],
+        summary: 'Synthesize all six relational and equality operators in a single defaulted line.',
+        modernCode: `#include <compare>
+#include <iostream>
+
+struct SemVer {
+    int major{}, minor{}, patch{};
+    auto operator<=>(const SemVer&) const = default;
+};
+
+int main() {
+    constexpr SemVer v1{2, 1, 0}, v2{2, 3, 4};
+    static_assert(v1 < v2 && v1 != v2);
+    std::cout << std::boolalpha << "v1 < v2: " << (v1 < v2) << '\\n';
+    return 0;
+}`,
+        legacyCode: `// Required manually writing ==, !=, <, <=, >, >= with duplicated member comparisons`,
+        output: `v1 < v2: true`,
+        interview: 'Defaulting operator<=> eliminates boilerplate and automatically deduces strong, weak, or partial ordering from member types.'
+      },
+      {
+        id: 'oop-meyers-singleton',
         category: 'oop',
         title: 'Meyers Singleton',
         standards: ['C++17'],
-        featureIds: ['magic-statics', 'string-view'],
-        summary: 'Implement a thread-safe lazily initialized Singleton using guaranteed C++11+ local statics.',
+        featureIds: ['magic-statics'],
+        summary: 'Implement a thread-safe, lazily initialized singleton with a function-local static.',
         modernCode: `#include <iostream>
 #include <string_view>
 
 class AuditLog {
 public:
-    static AuditLog& instance() noexcept {
-        static AuditLog inst;
-        return inst;
+    static AuditLog& instance() {
+        static AuditLog log; // Guaranteed thread-safe init
+        return log;
     }
     AuditLog(const AuditLog&) = delete;
     AuditLog& operator=(const AuditLog&) = delete;
-
-    void write(std::string_view msg) const {
-        std::cout << "[AUDIT] " << msg << '\\n';
-    }
+    void write(std::string_view msg) const { std::cout << "[AUDIT] " << msg << '\\n'; }
 private:
     AuditLog() = default;
 };
 
 int main() {
-    AuditLog::instance().write("Initialized");
+    AuditLog::instance().write("Service booted");
     return 0;
 }`,
-        legacyCode: `class AuditLog {
-    static AuditLog* inst;
-public:
-    static AuditLog* get() {
-        if (!inst) inst = new AuditLog(); // Race condition + leak!
-        return inst;
-    }
-};`,
-        output: `[AUDIT] Initialized`,
-        interview: 'Also note the architectural trade-off: Singletons create hidden global state—prefer dependency injection for testable code.'
-      },
-      {
-        id: 'oop-complex',
-        category: 'oop',
-        title: 'Value Operators',
-        standards: ['C++20'],
-        featureIds: ['spaceship-op', 'constexpr-consteval', 'std-format'],
-        summary: 'Build a constexpr value type with overloaded arithmetic and defaulted C++20 equality.',
-        modernCode: `#include <format>
-#include <iostream>
-
-struct Complex {
-    double re{}, im{};
-
-    [[nodiscard]] constexpr Complex operator+(const Complex& o) const noexcept {
-        return {re + o.re, im + o.im};
-    }
-    [[nodiscard]] constexpr bool operator==(const Complex&) const noexcept = default;
-};
-
-int main() {
-    constexpr Complex a{3.0, 4.0}, b{1.5, -2.0};
-    constexpr Complex s = a + b;
-    std::cout << std::format("{:.1f} + {:.1f}i (eq={})\\n", s.re, s.im, a == b);
-    return 0;
-}`,
-        legacyCode: `class Complex {
-    double r, i;
-public:
-    bool operator==(const Complex& o) const { return r == o.r && i == o.i; }
-    bool operator!=(const Complex& o) const { return !(*this == o); }
-};`,
-        output: `4.5 + 2.0i (eq=false)`,
-        interview: 'In C++20, defaulting operator== automatically synthesizes operator!= as well.'
+        legacyCode: `// Manual double-checked locking with raw pointers and explicit mutexes`,
+        output: `[AUDIT] Service booted`,
+        interview: 'Function-local statics guarantee thread-safe lazy initialization without manual locks; delete copy/move operations to enforce uniqueness.'
       },
 
       // -------------------- 10. STL & PIPELINES (3) --------------------
       {
-        id: 'stl-to-map',
-        category: 'stl',
-        title: 'Range-to-Container',
-        standards: ['C++23'],
-        featureIds: ['ranges-to', 'structured-bindings'],
-        summary: 'Materialize a range of key-value pairs directly into a std::map with C++23 std::ranges::to.',
-        modernCode: `#include <iostream>
-#include <map>
-#include <ranges>
-#include <string>
-#include <utility>
-#include <vector>
-
-int main() {
-    std::vector<std::pair<int, std::string>> pairs{{3, "C++23"}, {1, "C++17"}, {2, "C++20"}};
-    auto lookup = pairs | std::ranges::to<std::map>();
-
-    for (const auto& [k, v] : lookup) std::cout << k << " -> " << v << '\\n';
-    return 0;
-}`,
-        legacyCode: `map<int, string> lookup;
-for (size_t i = 0; i < pairs.size(); ++i) lookup.insert(pairs[i]);`,
-        output: `1 -> C++17
-2 -> C++20
-3 -> C++23`,
-        interview: 'std::ranges::to completes the C++20 ranges pipeline model by letting you collect views into any STL container cleanly.'
-      },
-      {
         id: 'stl-pipeline',
         category: 'stl',
-        title: 'Lazy Filter-Map',
+        title: 'Filter-Transform View',
         standards: ['C++20'],
-        featureIds: ['ranges-views'],
-        summary: 'Compose filter and transform views to process collections in one lazy pass with zero extra allocations.',
+        featureIds: ['ranges-views', 'invocable-lambdas'],
+        summary: 'Compose lazy filter and transform stages with the pipe operator and zero temporary vectors.',
         modernCode: `#include <iostream>
 #include <ranges>
 #include <vector>
 
 int main() {
-    const std::vector<int> nums{1, 2, 3, 4, 5, 6, 7, 8};
-
-    auto view = nums
+    const std::vector<int> nums{1, 2, 3, 4, 5, 6};
+    auto pipeline = nums
         | std::views::filter([](int n) { return n % 2 == 0; })
         | std::views::transform([](int n) { return n * n; });
 
-    for (int v : view) std::cout << v << ' ';
+    for (int v : pipeline) std::cout << v << ' ';
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `vector<int> evens, squares;
+        legacyCode: `std::vector<int> evens, squares; // Two extra heap allocations!
 for (int n : nums) if (n % 2 == 0) evens.push_back(n);
 for (int n : evens) squares.push_back(n * n);`,
-        output: `4 16 36 64`,
-        interview: 'Chaining views avoids intermediate heap allocations and supports short-circuiting with std::views::take.'
+        output: `4 16 36 `,
+        interview: 'C++20 range adaptors evaluate lazily on iteration, eliminating intermediate container allocations.'
       },
       {
-        id: 'stl-comparator',
+        id: 'stl-ranges-to',
         category: 'stl',
-        title: 'Stateless Comparator',
-        standards: ['C++20'],
-        featureIds: ['invocable-lambdas'],
-        summary: 'Pass a C++20 stateless lambda directly inside a container’s template argument list.',
+        title: 'Materialize Pipeline',
+        standards: ['C++23'],
+        featureIds: ['ranges-to', 'ranges-views'],
+        summary: 'Collect a lazy range pipeline directly into a std::vector with C++23 std::ranges::to.',
         modernCode: `#include <iostream>
-#include <set>
+#include <ranges>
+#include <vector>
 
 int main() {
-    using DescSet = std::multiset<int, decltype([](int a, int b) { return a > b; })>;
-    DescSet scores{85, 92, 78, 92, 99};
+    const auto cubes = std::views::iota(1, 6)
+        | std::views::transform([](int x) { return x * x * x; })
+        | std::ranges::to<std::vector>();
 
-    for (int s : scores) std::cout << s << ' ';
+    for (int c : cubes) std::cout << c << ' ';
     std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `struct DescCmp {
-    bool operator()(int a, int b) const { return a > b; }
-};
-std::multiset<int, DescCmp> scores;`,
-        output: `99 92 92 85 78`,
-        interview: 'C++20 makes stateless lambdas default-constructible and usable in unevaluated decltype() contexts.'
+        legacyCode: `std::vector<int> cubes;
+cubes.reserve(5);
+for (int x = 1; x < 6; ++x) cubes.push_back(x * x * x);`,
+        output: `1 8 27 64 125 `,
+        interview: 'std::ranges::to<std::vector>() automatically reserves capacity for sized ranges and removes iterator-pair boilerplate.'
+      },
+      {
+        id: 'stl-freq-map',
+        category: 'stl',
+        title: 'Frequency Counter',
+        standards: ['C++17'],
+        featureIds: ['structured-bindings', 'string-view'],
+        summary: 'Aggregate word frequencies cleanly with std::map and structured binding iteration.',
+        modernCode: `#include <array>
+#include <iostream>
+#include <map>
+#include <string_view>
+
+int main() {
+    constexpr std::array<std::string_view, 5> tags{"cpp", "net", "cpp", "io", "cpp"};
+    std::map<std::string_view, int> counts;
+    for (auto t : tags) ++counts[t];
+
+    for (const auto& [tag, n] : counts) {
+        std::cout << tag << ": " << n << '\\n';
+    }
+    return 0;
+}`,
+        legacyCode: `for (std::map<std::string, int>::const_iterator it = counts.begin(); it != counts.end(); ++it)
+    std::cout << it->first << ": " << it->second << '\\n';`,
+        output: `cpp: 3
+io: 1
+net: 1`,
+        interview: 'Always iterate maps with const auto& [k, v] so keys and values are bound by reference rather than copied.'
       },
 
       // -------------------- 11. SEARCH & SORT (3) --------------------
       {
-        id: 'search-lower',
+        id: 'searchsort-projection',
         category: 'searchsort',
-        title: 'Lower-Bound Search',
+        title: 'Projection Sort',
         standards: ['C++20'],
-        featureIds: ['ranges-algos', 'if-init', 'std-span'],
-        summary: 'Locate an element’s exact index in O(log N) using std::ranges::lower_bound and scoped init.',
+        featureIds: ['ranges-algos', 'structured-bindings'],
+        summary: 'Sort structs by a member field in one line using C++20 range projections.',
+        modernCode: `#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <string_view>
+#include <vector>
+
+struct Task { std::string_view name; int priority; };
+
+int main() {
+    std::vector<Task> tasks{{"Sync", 2}, {"Alert", 5}, {"Backup", 1}};
+    std::ranges::sort(tasks, std::ranges::greater{}, &Task::priority);
+
+    for (const auto& [name, prio] : tasks) {
+        std::cout << name << " (P" << prio << ")\\n";
+    }
+    return 0;
+}`,
+        legacyCode: `std::sort(tasks.begin(), tasks.end(),
+          [](const Task& a, const Task& b) { return a.priority > b.priority; });`,
+        output: `Alert (P5)
+Sync (P2)
+Backup (P1)`,
+        interview: 'Projections (&Task::priority) let std::ranges algorithms operate directly on struct members without repetitive comparator lambdas.'
+      },
+      {
+        id: 'searchsort-lower-bound',
+        category: 'searchsort',
+        title: 'Binary Search Bound',
+        standards: ['C++20'],
+        featureIds: ['ranges-algos', 'if-init'],
+        summary: 'Locate sorted entries in O(log n) using std::ranges::lower_bound with scoped iterator checks.',
         modernCode: `#include <algorithm>
 #include <array>
 #include <iostream>
-#include <span>
-
-void locate(std::span<const int> sorted, int target) {
-    if (const auto it = std::ranges::lower_bound(sorted, target);
-        it != sorted.end() && *it == target) {
-        std::cout << target << " at index " << std::distance(sorted.begin(), it) << '\\n';
-    } else {
-        std::cout << target << " not found\\n";
-    }
-}
 
 int main() {
-    constexpr std::array data{4, 11, 19, 27, 42, 55};
-    locate(data, 27);
-    locate(data, 30);
-    return 0;
-}`,
-        legacyCode: `int binarySearch(int a[], int n, int t) {
-    int l = 0, r = n - 1;
-    while (l <= r) {
-        int mid = (l + r) / 2; // Overflow risk!
-        if (a[mid] == t) return mid;
-        if (a[mid] < t) l = mid + 1; else r = mid - 1;
-    }
-    return -1;
-}`,
-        output: `27 at index 3
-30 not found`,
-        interview: 'Use lower_bound instead of binary_search when you need the iterator/index rather than just a boolean.'
-      },
-      {
-        id: 'sort-rows',
-        category: 'searchsort',
-        title: 'Row-Wise Sort',
-        standards: ['C++20'],
-        featureIds: ['ranges-algos', 'invocable-lambdas'],
-        summary: 'Sort every row of a 2D container concisely with std::ranges::for_each and std::ranges::sort.',
-        modernCode: `#include <algorithm>
-#include <iostream>
-#include <vector>
+    constexpr std::array<int, 6> ids{101, 108, 215, 340, 412, 509};
+    constexpr int target = 340;
 
-int main() {
-    std::vector<std::vector<int>> grid{{9, 2, 7, 1}, {8, 5, 3, 6}};
-    std::ranges::for_each(grid, [](auto& row) { std::ranges::sort(row); });
-
-    for (const auto& row : grid) {
-        for (int v : row) std::cout << v << ' ';
-        std::cout << '\\n';
+    if (const auto it = std::ranges::lower_bound(ids, target);
+        it != ids.end() && *it == target) {
+        std::cout << "Found " << *it << " at index " << (it - ids.begin()) << '\\n';
     }
     return 0;
 }`,
-        legacyCode: `for (int i = 0; i < 2; ++i)
-    std::sort(grid[i].begin(), grid[i].end());`,
-        output: `1 2 7 9 
-3 5 6 8`,
-        interview: 'Reach for std::ranges::stable_sort whenever the relative order of equal elements must be preserved.'
+        legacyCode: `int lo = 0, hi = 5;
+while (lo <= hi) { int mid = (lo + hi) / 2; /* prone to (lo+hi) overflow! */ }`,
+        output: `Found 340 at index 3`,
+        interview: 'Standard lower_bound eliminates off-by-one and midpoint-overflow bugs while clearly separating "not found" from insertion point.'
       },
       {
-        id: 'sort-topk',
+        id: 'searchsort-partial-topk',
         category: 'searchsort',
         title: 'Top-K Partial Sort',
         standards: ['C++20'],
-        featureIds: ['ranges-algos', 'std-span'],
-        summary: 'Extract the top K largest elements in O(N log K) using std::ranges::partial_sort instead of sorting everything.',
+        featureIds: ['ranges-algos', 'ranges-views'],
+        summary: 'Extract the top K elements in O(N log K) using std::ranges::partial_sort.',
         modernCode: `#include <algorithm>
+#include <functional>
 #include <iostream>
-#include <span>
+#include <ranges>
 #include <vector>
 
-void print_top_k(std::span<int> data, std::size_t k) {
-    k = std::min(k, data.size());
-    std::ranges::partial_sort(data, data.begin() + k, std::ranges::greater{});
-    for (int v : data.first(k)) std::cout << v << ' ';
-    std::cout << '\\n';
-}
-
 int main() {
-    std::vector<int> latencies{42, 11, 95, 28, 77, 63, 19};
-    print_top_k(latencies, 3);
+    std::vector<int> scores{45, 92, 67, 88, 99, 53, 74};
+    constexpr size_t k = 3;
+    std::ranges::partial_sort(scores, scores.begin() + k, std::ranges::greater{});
+
+    for (int s : scores | std::views::take(k)) std::cout << s << ' ';
+    std::cout << '\\n';
     return 0;
 }`,
-        legacyCode: `// Full O(N log N) sort wastes work when you only need top K
-std::sort(v.begin(), v.end(), std::greater<int>());`,
-        output: `95 77 63`,
-        interview: 'Using partial_sort (O(N log K)) or nth_element (O(N) average) instead of full sort is a classic C++ performance optimization.'
+        legacyCode: `std::sort(scores.begin(), scores.end(), std::greater<int>()); // Full O(N log N) sort`,
+        output: `99 92 88 `,
+        interview: 'When you only need the top K results, std::ranges::partial_sort avoids wasting work sorting the remaining N - K elements.'
       },
 
       // -------------------- 12. ERROR HANDLING (3) --------------------
       {
-        id: 'error-expected',
+        id: 'errors-expected-chain',
         category: 'errors',
-        title: 'Expected Result',
+        title: 'Expected Result Chain',
         standards: ['C++23'],
         featureIds: ['std-expected', 'nodiscard-noexcept'],
-        summary: 'Propagate typed errors cleanly without exceptions using C++23 std::expected and monadic .transform.',
+        summary: 'Chain fallible operations cleanly with C++23 std::expected monadic combinators.',
         modernCode: `#include <expected>
 #include <iostream>
+#include <string_view>
 
 enum class MathErr { DivByZero };
 
-[[nodiscard]] constexpr std::expected<double, MathErr>
-safe_div(double a, double b) noexcept {
+[[nodiscard]] std::expected<double, MathErr> safe_div(double a, double b) noexcept {
     if (b == 0.0) return std::unexpected(MathErr::DivByZero);
     return a / b;
 }
 
 int main() {
-    const auto ok = safe_div(42.0, 2.0).transform([](double v) { return v * 10.0; });
-    if (ok) std::cout << "Value: " << *ok << '\\n';
-
-    const auto bad = safe_div(10.0, 0.0);
-    if (!bad) std::cout << "Handled DivByZero safely\\n";
+    const auto res = safe_div(20.0, 4.0).transform([](double x) { return x * 2.0; });
+    if (res) std::cout << "Result: " << *res << '\\n';
+    else std::cout << "Error: division by zero\\n";
     return 0;
 }`,
-        legacyCode: `double divide(double a, double b) {
-    if (b == 0) throw std::runtime_error("div by zero");
-    return a / b;
+        legacyCode: `bool safe_div(double a, double b, double* out) {
+    if (b == 0.0) return false;
+    *out = a / b;
+    return true;
 }`,
-        output: `Value: 210
-Handled DivByZero safely`,
-        interview: 'Use std::expected for expected, recoverable failures (I/O, parsing) and reserve exceptions for truly exceptional conditions.'
+        output: `Result: 10`,
+        interview: 'std::expected makes recoverable failures explicit in the return type with zero exception unwinding or heap allocation.'
       },
       {
-        id: 'error-optional',
+        id: 'errors-optional-fallback',
         category: 'errors',
-        title: 'Optional Lookup',
+        title: 'Optional Fallback',
         standards: ['C++17'],
-        featureIds: ['std-optional', 'if-init', 'string-view', 'nodiscard-noexcept'],
-        summary: 'Replace magic sentinel return values (-1, nullptr) with inline std::optional and .value_or().',
+        featureIds: ['std-optional', 'string-view', 'nodiscard-noexcept'],
+        summary: 'Represent absent lookup results cleanly with std::optional and .value_or() defaults.',
         modernCode: `#include <iostream>
 #include <optional>
 #include <string_view>
-#include <unordered_map>
 
-[[nodiscard]] std::optional<int> find_port(
-    const std::unordered_map<std::string_view, int>& cfg, std::string_view svc) {
-    if (const auto it = cfg.find(svc); it != cfg.end()) return it->second;
+[[nodiscard]] std::optional<int> lookup_timeout(std::string_view env) noexcept {
+    if (env == "prod") return 5000;
     return std::nullopt;
 }
 
 int main() {
-    const std::unordered_map<std::string_view, int> cfg{{"https", 443}};
-    std::cout << "HTTPS: " << find_port(cfg, "https").value_or(8080) << '\\n';
-    std::cout << "GRPC:  " << find_port(cfg, "grpc").value_or(50051) << '\\n';
+    const int ms = lookup_timeout("dev").value_or(1500);
+    std::cout << "Timeout: " << ms << " ms\\n";
     return 0;
 }`,
-        legacyCode: `int findPort(const map<string, int>& cfg, const string& s) {
-    auto it = cfg.find(s);
-    return (it != cfg.end()) ? it->second : -1; // Magic sentinel!
+        legacyCode: `int lookup_timeout(const char* env) {
+    if (strcmp(env, "prod") == 0) return 5000;
+    return -1; // Magic sentinel value easy to forget to check!
 }`,
-        output: `HTTPS: 443
-GRPC:  50051`,
-        interview: 'std::optional stores its value inline (no heap allocation) and forces callers to acknowledge missing values.'
+        output: `Timeout: 1500 ms`,
+        interview: 'std::optional removes ambiguous -1 or nullptr sentinels and stores the value inline on the stack.'
       },
       {
-        id: 'error-raii-guard',
+        id: 'errors-noexcept-guard',
         category: 'errors',
-        title: 'Scope Guard',
-        standards: ['C++17', 'C++20'],
-        featureIds: ['smart-pointers', 'invocable-lambdas', 'move-semantics'],
-        summary: 'Guarantee deterministic cleanup on every exit path using a lightweight RAII ScopeGuard.',
+        title: 'Noexcept Move Guard',
+        standards: ['C++17'],
+        featureIds: ['nodiscard-noexcept', 'move-semantics'],
+        summary: 'Mark move constructors noexcept so std::vector moves instead of copying on reallocation.',
         modernCode: `#include <iostream>
 #include <utility>
+#include <vector>
 
-template <typename Fn>
-class ScopeGuard {
-public:
-    explicit ScopeGuard(Fn fn) : fn_(std::move(fn)) {}
-    ~ScopeGuard() { if (active_) fn_(); }
-    ScopeGuard(const ScopeGuard&) = delete;
-    void dismiss() noexcept { active_ = false; }
-private:
-    Fn fn_;
-    bool active_{true};
+struct Buffer {
+    int id;
+    explicit Buffer(int i) noexcept : id(i) {}
+    Buffer(const Buffer& o) : id(o.id) { std::cout << "Copied #" << id << '\\n'; }
+    Buffer(Buffer&& o) noexcept : id(o.id) { std::cout << "Moved #" << id << '\\n'; }
 };
 
 int main() {
-    std::cout << "Open transaction\\n";
-    ScopeGuard rollback{[] { std::cout << "Cleanup executed\\n"; }};
-    std::cout << "Work complete\\n";
+    std::vector<Buffer> v;
+    v.reserve(1);
+    v.emplace_back(1);
+    v.emplace_back(2); // Triggers reallocation -> uses noexcept move!
     return 0;
 }`,
-        legacyCode: `// Without RAII, every early return must repeat cleanup calls
-if (err1) { cleanup(); return -1; }
-if (err2) { cleanup(); return -2; }`,
-        output: `Open transaction
-Work complete
-Cleanup executed`,
-        interview: 'RAII scope guards ensure C handles, locks, and transactions are released even when exceptions or early returns occur.'
+        legacyCode: `// Without noexcept on move ctor, std::vector falls back to copying for strong exception safety!`,
+        output: `Moved #1`,
+        interview: 'std::vector only uses your move constructor during reallocation if it is marked noexcept; otherwise it copies to preserve the strong exception guarantee.'
       },
 
       // -------------------- 13. DATE & TIME (3) --------------------
       {
-        id: 'chrono-zoned',
+        id: 'chrono-timezone-format',
         category: 'chrono',
-        title: 'Zoned Timestamps',
+        title: 'Timezone Timestamp',
         standards: ['C++20'],
         featureIds: ['chrono-tz', 'std-format'],
-        summary: 'Format UTC and local IANA timezone timestamps safely with C++20 zoned_time.',
+        summary: 'Format thread-safe UTC and local timestamps using C++20 <chrono> and std::format.',
         modernCode: `#include <chrono>
 #include <format>
 #include <iostream>
@@ -2275,54 +2105,21 @@ Cleanup executed`,
 int main() {
     using namespace std::chrono;
     const auto utc = floor<seconds>(system_clock::now());
-    const zoned_time local{current_zone(), utc};
-
-    std::cout << std::format("UTC:   {:%Y-%m-%d %H:%M:%S}\\n", utc);
-    std::cout << std::format("Local: {:%Y-%m-%d %H:%M:%S %Z}\\n", local);
+    std::cout << std::format("UTC: {:%Y-%m-%d %H:%M:%S}\\n", utc);
     return 0;
 }`,
-        legacyCode: `time_t now = time(0);
-cout << ctime(&now); // Uses shared static buffer: NOT thread-safe!`,
-        output: `UTC:   2026-12-05 18:10:00
-Local: 2026-12-05 23:40:00 IST`,
-        interview: 'Legacy localtime() and ctime() return pointers to shared static memory and are NOT thread-safe; C++20 zoned_time is completely safe.'
+        legacyCode: `time_t t = time(nullptr);
+tm* g = gmtime(&t); // NOT thread-safe (uses shared static buffer)!`,
+        output: `UTC: 2026-12-10 06:56:00`,
+        interview: 'C++20 <chrono> + std::format completely replaces non-thread-safe <ctime> functions like localtime() and gmtime().'
       },
       {
-        id: 'chrono-calendar',
-        category: 'chrono',
-        title: 'Calendar Validation',
-        standards: ['C++20'],
-        featureIds: ['chrono-calendar', 'constexpr-consteval'],
-        summary: 'Construct and validate calendar dates and leap years at compile time using chrono literals.',
-        modernCode: `#include <chrono>
-#include <iostream>
-
-int main() {
-    using namespace std::chrono;
-    constexpr year_month_day leap = 2024y / February / 29d;
-    constexpr year_month_day bad  = 2026y / February / 29d;
-
-    std::cout << std::boolalpha
-              << "2024 leap: " << year{2024}.is_leap() << '\\n'
-              << "2024-02-29 ok: " << leap.ok() << '\\n'
-              << "2026-02-29 ok: " << bad.ok() << '\\n';
-    return 0;
-}`,
-        legacyCode: `bool isLeap(int y) {
-    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
-}`,
-        output: `2024 leap: true
-2024-02-29 ok: true
-2026-02-29 ok: false`,
-        interview: 'Strong calendar types (year, month, day) prevent accidentally swapping day and month integers.'
-      },
-      {
-        id: 'chrono-bench',
+        id: 'chrono-steady-bench',
         category: 'chrono',
         title: 'Steady Benchmark',
         standards: ['C++20'],
         featureIds: ['chrono-tz', 'std-format'],
-        summary: 'Measure elapsed execution time accurately with monotonic steady_clock and typed durations.',
+        summary: 'Measure elapsed execution time accurately with monotonic std::chrono::steady_clock.',
         modernCode: `#include <chrono>
 #include <format>
 #include <iostream>
@@ -2330,19 +2127,38 @@ int main() {
 int main() {
     using namespace std::chrono;
     const auto start = steady_clock::now();
-
     volatile long long sum = 0;
     for (int i = 0; i < 100000; ++i) sum += i;
-
     const auto elapsed = duration_cast<microseconds>(steady_clock::now() - start);
     std::cout << std::format("Elapsed: {}\\n", elapsed);
     return 0;
 }`,
-        legacyCode: `clock_t t = clock();
-// clock() measures CPU time on POSIX and wall time on Windows!
-double ms = 1000.0 * (clock() - t) / CLOCKS_PER_SEC;`,
-        output: `Elapsed: 142us`,
-        interview: 'Always use steady_clock (monotonic) rather than system_clock for benchmarking so NTP adjustments cannot skew measurements.'
+        legacyCode: `clock_t t0 = clock(); // Measures CPU ticks, inconsistent across threads/platforms`,
+        output: `Elapsed: 185us`,
+        interview: 'Always benchmark with steady_clock (monotonic) rather than system_clock, which can jump backwards during NTP adjustments.'
+      },
+      {
+        id: 'chrono-calendar-leap',
+        category: 'chrono',
+        title: 'Calendar Leap Check',
+        standards: ['C++20'],
+        featureIds: ['chrono-calendar', 'constexpr-consteval'],
+        summary: 'Validate calendar dates and leap years at compile time with C++20 year_month_day.',
+        modernCode: `#include <chrono>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono;
+    constexpr year_month_day d1 = 2024y / February / 29d;
+    constexpr year_month_day d2 = 2026y / February / 29d;
+    static_assert(d1.ok() && !d2.ok());
+    std::cout << std::boolalpha << "2024-02-29 ok? " << d1.ok()
+              << ", 2026-02-29 ok? " << d2.ok() << '\\n';
+    return 0;
+}`,
+        legacyCode: `bool is_leap(int y) { return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0); }`,
+        output: `2024-02-29 ok? true, 2026-02-29 ok? false`,
+        interview: 'C++20 calendar types prevent swapping month and day integers and validate Gregorian leap rules at compile time.'
       },
 
       // -------------------- 14. SYSTEMS & UTILITIES (4) --------------------
@@ -2351,126 +2167,126 @@ double ms = 1000.0 * (clock() - t) / CLOCKS_PER_SEC;`,
         category: 'misc',
         title: 'Producer-Consumer',
         standards: ['C++20'],
-        featureIds: ['mutex-cv', 'std-jthread', 'std-optional', 'nodiscard-noexcept'],
-        summary: 'Thread-safe bounded buffer coordinating producer and consumer threads with zero busy-waiting and deadlock-free shutdown.',
+        featureIds: ['std-semaphore', 'mutex-cv', 'std-jthread', 'std-optional'],
+        summary: 'Thread-safe bounded buffer using C++20 counting semaphores and a mutex lock to coordinate producer and consumer threads cleanly.',
         walkthrough: {
-          title: 'From Zero to Solution: Step-by-Step Breakdown',
-          subtitle: 'Understand the classic bounded-buffer concurrency problem from first principles.',
-          diagram: `[Producer Thread] --push(item)--> [ Bounded Buffer (Capacity = 3) ] --pop()--> [Consumer Thread]
-                                    |  Slot 0  |  Slot 1  |  Slot 2  |
-                                    +--------------------------------+
-                                    Protected by: std::mutex
-                                    Signals:      not_full_  &  not_empty_`,
+          title: 'From Zero to Solution: Semaphores, Lock & Algorithm Flow',
+          subtitle: 'A beginner-friendly guide to why BOTH a mutex lock and semaphores are needed, plus a step-by-step trace of the algorithm.',
+          diagram: `PRODUCER THREAD                       SHARED BUFFER (Capacity = 3)                 CONSUMER THREAD
+===============                       ============================                 ===============
+
+[1] empty_slots.acquire() ----------> (empty: 3 -> 2)  [Sleeps if 0]
+       |
+       v
+[2] scoped_lock(mtx_) --------------> [   MUTEX LOCK   ]  (Only 1 thread inside!)
+       |                                      |
+[3] queue_.push_back(item) ---------> | Slot0 | Slot1 | Slot2 |
+       |                                      |
+[4] unlock(mtx_) (auto RAII) -------> [  MUTEX UNLOCK  ]
+       |
+       v
+[5] filled_slots.release() ---------> (filled: 0 -> 1) --wakes up--> [1] filled_slots.acquire()
+                                                                            |
+                                      [   MUTEX LOCK   ] <---------- [2] scoped_lock(mtx_)
+                                              |                             |
+                                      | Slot0 | Slot1 | Slot2 | <--- [3] queue_.pop_front()
+                                              |                             |
+                                      [  MUTEX UNLOCK  ] <---------- [4] unlock(mtx_) (auto RAII)
+                                                                            |
+[Sleeps if 0] <--wakes up-- (empty: 2 -> 3) <----------------------- [5] empty_slots.release()`,
           steps: [
             {
-              heading: '1. What Is the Problem? (The Real-World Analogy)',
-              text: 'Imagine a bakery kitchen with a small counter that holds at most 3 trays (a bounded buffer). A baker (Producer) bakes trays and places them on the counter; a cashier (Consumer) picks them up and serves customers. Both work concurrently at different speeds.'
+              heading: '1. The Real-World Analogy (Starting from Zero)',
+              text: 'Imagine a bakery kitchen with a counter that holds at most 3 trays (our Bounded Buffer). A Baker (Producer) bakes items and places them on the counter; a Cashier (Consumer) picks items off the counter to serve customers. Both work at the same time on separate threads, often at different speeds.'
             },
             {
-              heading: '2. Why Naive Code Breaks (3 Classic Concurrency Hazards)',
-              text: 'Without synchronization, three things go wrong immediately: (a) Data Race — pushing and popping the queue simultaneously corrupts memory; (b) Overflow / Underflow — the producer overwrites or overflows a full buffer, or the consumer pops from an empty buffer; (c) Busy Waiting — spinning in while (buffer.full()) {} wastes 100% CPU.'
+              heading: '2. Why Do We Need BOTH a Lock (Mutex) AND Semaphores?',
+              text: 'They solve two completely different problems! (A) Why Semaphores alone are NOT enough: Suppose the buffer has 1 item and 2 empty slots. Both empty_slots (2) and filled_slots (1) are > 0, so the Producer and Consumer can BOTH pass their semaphores at the exact same instant and mutate queue_ simultaneously—causing a Data Race and memory corruption! (B) Why a Mutex Lock alone is NOT enough: A mutex only prevents simultaneous access; it cannot make the Producer sleep when the buffer is full or make the Consumer sleep when it is empty. Without semaphores, threads would have to loop forever checking if the queue is full/empty (100% CPU busy-waiting). Therefore: Semaphores handle COUNTING & SLEEPING, while the Mutex handles SAFE ACCESS.'
             },
             {
-              heading: '3. Mutual Exclusion with std::mutex + std::unique_lock',
-              text: 'A std::mutex guarantees only one thread enters the critical section (reading or modifying the queue) at a time. We wrap it in RAII std::unique_lock so the mutex is always released on scope exit or exception—and can be unlocked temporarily while waiting.'
+              heading: '3. The Golden Rule: Acquire Semaphore BEFORE Locking Mutex',
+              text: 'Always call acquire() on the semaphore BEFORE locking the mutex. If you locked the mutex first and the buffer happened to be full, the Producer would go to sleep while still holding the key to the buffer—so the Consumer could never lock the mutex to remove an item and wake the Producer. That causes an instant Deadlock!'
             },
             {
-              heading: '4. Zero-CPU Coordination with Two Condition Variables',
-              text: 'We use two std::condition_variable_any objects: not_full_ (producer sleeps when queue.size() == capacity) and not_empty_ (consumer sleeps when queue.empty()). Passing a predicate lambda to .wait(lock, st, pred) automatically protects against spurious OS wakeups and lost notifications.'
+              heading: '4. Producer Algorithm (4 Simple Steps)',
+              text: 'Step 1: empty_slots_.acquire() reserves 1 empty slot (if 0 are free, the Producer sleeps with 0% CPU until the Consumer frees one). Step 2: std::scoped_lock lock(mtx_) locks the buffer so nobody else can touch queue_. Step 3: queue_.push_back(item) safely adds the item; the closing brace } automatically unlocks the mutex. Step 4: filled_slots_.release() increments the filled count by 1 and wakes up a sleeping Consumer.'
             },
             {
-              heading: '5. Graceful Shutdown Without Deadlocks (C++20 jthread + close())',
-              text: 'When the producer finishes all items, it calls queue.close() which sets closed_ = true and broadcasts notify_all(). Blocked consumers wake up, drain any remaining items, receive std::nullopt, and exit cleanly. std::jthread automatically joins both threads at scope exit.'
+              heading: '5. Consumer Algorithm (4 Mirror Steps)',
+              text: 'Step 1: filled_slots_.acquire() waits until at least 1 item is in the buffer (sleeping with 0% CPU if empty). Step 2: std::scoped_lock lock(mtx_) locks the buffer exclusively. Step 3: Grab and remove the front item from queue_; the closing brace } unlocks the mutex automatically. Step 4: empty_slots_.release() increments the free-slot count by 1 and wakes up a waiting Producer.'
+            },
+            {
+              heading: '6. Clean Shutdown Without Hanging (Poison Pill + std::jthread)',
+              text: 'How does the Consumer know when the Producer is finished? We store std::optional<int> in the buffer. After pushing items 1..5, the Producer pushes std::nullopt (a "poison pill" stop signal). When the Consumer pops std::nullopt, its while loop exits cleanly, and std::jthread automatically joins both threads at the end of main().'
             }
           ]
         },
         modernCode: `#include <chrono>
-#include <condition_variable>
 #include <deque>
 #include <iostream>
 #include <mutex>
 #include <optional>
+#include <semaphore>
 #include <thread>
 
-template <typename T>
-class BoundedQueue {
+template <typename T, std::ptrdiff_t Capacity>
+class BoundedBuffer {
 public:
-    explicit BoundedQueue(std::size_t capacity) : capacity_(capacity) {}
-
-    // Producer: blocks until space is available or queue is closed
-    bool push(T item, std::stop_token st = {}) {
-        std::unique_lock lock(mtx_);
-        if (!not_full_.wait(lock, st, [&] {
-                return queue_.size() < capacity_ || closed_;
-            }) || closed_) {
-            return false;
-        }
-        queue_.push_back(std::move(item));
-        lock.unlock();              // Release lock before waking consumer
-        not_empty_.notify_one();
-        return true;
+    // Producer: wait for empty slot -> lock -> push -> unlock -> signal filled
+    void push(T item) {
+        empty_slots_.acquire();          // 1. Wait until a slot is free (empty--)
+        {
+            std::scoped_lock lock(mtx_); // 2. Lock buffer exclusively
+            queue_.push_back(std::move(item));
+        }                                // 3. Unlock automatically (RAII)
+        filled_slots_.release();         // 4. Signal consumer item is ready (filled++)
     }
 
-    // Consumer: blocks until an item arrives; returns std::nullopt when drained & closed
-    [[nodiscard]] std::optional<T> pop(std::stop_token st = {}) {
-        std::unique_lock lock(mtx_);
-        if (!not_empty_.wait(lock, st, [&] {
-                return !queue_.empty() || closed_;
-            })) {
-            return std::nullopt;    // Stop requested
-        }
-        if (queue_.empty()) return std::nullopt; // Closed & drained
-
-        T item = std::move(queue_.front());
-        queue_.pop_front();
-        lock.unlock();              // Release lock before waking producer
-        not_full_.notify_one();
+    // Consumer: wait for filled slot -> lock -> pop -> unlock -> signal empty
+    [[nodiscard]] T pop() {
+        filled_slots_.acquire();         // 1. Wait until an item exists (filled--)
+        T item;
+        {
+            std::scoped_lock lock(mtx_); // 2. Lock buffer exclusively
+            item = std::move(queue_.front());
+            queue_.pop_front();
+        }                                // 3. Unlock automatically (RAII)
+        empty_slots_.release();          // 4. Signal producer a slot is free (empty++)
         return item;
     }
 
-    void close() {
-        {
-            std::scoped_lock lock(mtx_);
-            closed_ = true;
-        }
-        not_full_.notify_all();
-        not_empty_.notify_all();
-    }
-
 private:
-    std::size_t capacity_;
     std::deque<T> queue_;
-    bool closed_{false};
-    std::mutex mtx_;
-    std::condition_variable_any not_full_;
-    std::condition_variable_any not_empty_;
+    std::mutex mtx_;                                          // Protects queue_ memory
+    std::counting_semaphore<Capacity> empty_slots_{Capacity}; // Starts at Capacity (3)
+    std::counting_semaphore<Capacity> filled_slots_{0};       // Starts at 0
 };
 
 int main() {
-    BoundedQueue<int> buffer{3}; // Fixed capacity of 3 items
+    // std::optional<int>: holds an item, or std::nullopt ("done" signal)
+    BoundedBuffer<std::optional<int>, 3> buffer;
 
-    std::jthread producer([&](std::stop_token st) {
+    std::jthread producer([&] {
         for (int item = 1; item <= 5; ++item) {
-            if (buffer.push(item, st)) {
-                std::cout << "[Producer] Produced item " << item << '\\n';
-            }
+            buffer.push(item);
+            std::cout << "[Producer] Produced item " << item << '\\n';
             std::this_thread::sleep_for(std::chrono::milliseconds(15));
         }
-        buffer.close(); // Signal consumers that production is complete
+        buffer.push(std::nullopt); // Poison pill: signals consumer to stop
     });
 
-    std::jthread consumer([&](std::stop_token st) {
-        while (auto item = buffer.pop(st)) {
+    std::jthread consumer([&] {
+        while (auto item = buffer.pop()) {
             std::cout << "[Consumer] Consumed item " << *item << '\\n';
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
-        std::cout << "[Consumer] Buffer drained and closed. Exiting.\\n";
+        std::cout << "[Consumer] Received stop signal. Exiting cleanly.\\n";
     });
 
     // std::jthread destructors automatically join both threads safely
     return 0;
 }`,
-        legacyCode: `// Legacy C-style approach: manual semaphore counters + single-threaded menu
+        legacyCode: `// Legacy C-style approach: manual integer counters + single-threaded menu
 #include <stdio.h>
 int mutex = 1, full = 0, empty = 3, x = 0;
 
@@ -2494,8 +2310,8 @@ void consumer() {
 [Consumer] Consumed item 3
 [Consumer] Consumed item 4
 [Consumer] Consumed item 5
-[Consumer] Buffer drained and closed. Exiting.`,
-        interview: 'In interviews, highlight four details: (1) always wait with a predicate to guard against spurious wakeups, (2) unlock the mutex before calling notify_one() to avoid waking a thread just to block on the lock, (3) provide an explicit close() + notify_all() protocol so consumers never deadlock on shutdown, and (4) use std::jthread for RAII thread lifetimes.'
+[Consumer] Received stop signal. Exiting cleanly.`,
+        interview: 'Key interview talking points: (1) Semaphores track slot counts and block without busy-waiting, while the mutex prevents data races when both producer and consumer pass their semaphores simultaneously; (2) Always acquire() the semaphore BEFORE locking the mutex to avoid deadlock; (3) Keep the mutex lock scope tiny (unlock before release()) to maximize concurrency.'
       },
       {
         id: 'misc-variant',
